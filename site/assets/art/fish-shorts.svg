@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="Splash Zone Shorts">
 <ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
-<path d="M70 50 H230 L250 200 H166 L150 120 L134 200 H50 Z" fill="#a5f3fc" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
+<path d="M70 50 H230 L250 200 H166 L150 120 L134 200 H50 Z" fill="#c8a8e6" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
 <path d="M70 50 H230 V72 H70 Z" fill="#000" opacity=".12"/><path d="M144 72 q6 18 0 26 M156 72 q-6 18 0 26" fill="none" stroke="#fff" stroke-width="3"/>
 <g transform="translate(78.0 84) scale(0.52)"><g transform="translate(50 50) scale(0.9)">
 <path d="M24 0 L50 -24 L46 0 L50 24 Z" fill="#f97316" stroke="#1f1235" stroke-width="4" stroke-linejoin="round"/>

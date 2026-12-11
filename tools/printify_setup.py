@@ -33,15 +33,15 @@ SIZE_ALIASES = {"XXL": "2XL", "2X": "2XL"}
 BLUEPRINTS = {
     "tee": ["Unisex Jersey Short Sleeve Tee", "Unisex Softstyle T-Shirt", "Unisex Heavy Cotton Tee"],
     "hoodie": ["Unisex Heavy Blend™ Hooded Sweatshirt", "Unisex Heavy Blend Hooded Sweatshirt", "Hooded Sweatshirt"],
-    "sweatpants": ["Unisex Heavy Blend™ Sweatpants", "Unisex Fleece Joggers", "Sweatpants", "Joggers"],
-    "shorts": ["Unisex Fleece Shorts", "Unisex Sweatshorts", "Fleece Shorts", "Sweatshorts", "Shorts"],
+    "sweatpants": ["Unisex Garment-Dyed Fleece Sweatpants", "Unisex Heavy Blend™ Sweatpants", "Unisex Fleece Joggers", "Sweatpants", "Joggers"],
+    "shorts": ["Unisex Garment-Dyed Lightweight Fleece Sweat Shorts", "Unisex Fleece Shorts", "Unisex Sweatshorts", "Fleece Shorts", "Sweatshorts", "Shorts"],
 }
 SKIP_WORDS = ("AOP", "Kids", "Youth", "Toddler", "Women", "Baby", "Infant", "Dog", "Pet")
 PROVIDERS = ["Monster Digital", "SwiftPOD", "Printify Choice", "Sensaria", "Printgeek", "District Photo", "Duplium"]
 
 # Common Printify color names -> hex, used to find the closest garment color.
 COLORS = {
-    "White": "#ffffff", "Natural": "#f3ead8", "Soft Cream": "#f4ecd9", "Cream": "#f5efe0", "Ivory": "#f8f4e6",
+    "White": "#ffffff", "Natural": "#f3ead8", "Soft Cream": "#f4ecd9", "Cream": "#f5efe0", "Ivory": "#efe6d2",
     "Light Pink": "#f7d4dc", "Pink": "#f6bfd0", "Soft Pink": "#f8cfdc", "Pale Pink": "#f6d9e1", "Azalea": "#f5a9c4",
     "Yellow": "#f8e36a", "Daisy": "#f7dc5a", "Light Yellow": "#fbefa3", "Banana Cream": "#f9eaa0", "Lemon": "#f6ec7a",
     "Light Blue": "#c6dcef", "Baby Blue": "#b7d2ea", "Carolina Blue": "#86b4dc", "Aqua": "#5fc3d6", "Sky": "#9fd2ec",
@@ -49,7 +49,9 @@ COLORS = {
     "Lavender": "#cbbde8", "Orchid": "#d6b4e0", "Heather Prism Lilac": "#cdbfe0", "Light Purple": "#c7b6e6",
     "Sand": "#e8dcc4", "Oatmeal Heather": "#e2d9c8", "Bone": "#ece4d4", "Light Grey": "#d6d6d6", "Heather Gray": "#c5c5c5",
     "Grey Heather": "#c5c5c5", "Light Steel": "#cfd6dc", "Heather Dust": "#e6dccd", "Sport Gray": "#c3c3c3", "Ash Grey": "#e3e3e3",
-    "Ash": "#e3e3e3", "Sport Grey": "#c3c3c3", "Athletic Heather": "#c9c9c9", "Heather Grey": "#c5c5c5", "Silver": "#cfcfcf",
+    "Ash": "#e3e3e3",
+    # Comfort Colors garment-dyed pastels (sweatpants and shorts)
+    "Peachy": "#f6c7a9", "Hydrangea": "#aab9dd", "Neon Violet": "#c8a8e6", "Blue Jean": "#8aa0bd", "Sport Grey": "#c3c3c3", "Athletic Heather": "#c9c9c9", "Heather Grey": "#c5c5c5", "Silver": "#cfcfcf",
 }
 
 
@@ -118,10 +120,10 @@ def pick_provider_and_variants(blueprint_id, product_color, avoid_white):
         if not choices:
             choices = [c for c in full if not (avoid_white and c == "White")] or list(full)
         color = min(choices, key=lambda c: dist(COLORS.get(c, "#ffffff"), product_color))
-        score = (color in COLORS, len(full[color]), -ranked.index(prov))
+        score = (color in COLORS, len(full[color]), -dist(COLORS.get(color, "#ffffff"), product_color), -ranked.index(prov))
         if best is None or score > best[0]:
             best = (score, prov, color, full[color])
-        if len(full[color]) == len(SIZES) and color in COLORS:
+        if len(full[color]) == len(SIZES) and color in COLORS and dist(COLORS[color], product_color) < 1500:
             break
     if best is None:
         return None
@@ -206,6 +208,9 @@ def main():
                 "placeholders": [{"position": pos, "images": [{"id": upload["id"], **spot}]}],
             }],
         })
+        costs = [v["cost"] for v in created.get("variants", []) if v.get("is_enabled") and v.get("cost")]
+        if costs:
+            print(f"{p['name']}: Printify cost ${min(costs) / 100:.2f}-{max(costs) / 100:.2f}, price ${price / 100:.2f}")
         row["printify_product_id"] = created["id"]
         row["printify_color"] = color
         summary.append(line + f" -> {created['id']}")
