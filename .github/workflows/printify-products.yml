@@ -17,12 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PRINTIFY_API_TOKEN: ${{ secrets.PRINTIFY_API_TOKEN }}
-      PRINTIFY_SHOP_ID: ${{ secrets.PRINTIFY_SHOP_ID }}
+      PRINTIFY_SHOP_ID_SECRET: ${{ secrets.PRINTIFY_SHOP_ID }}
     steps:
       - name: Check secrets
         run: |
-          if [ -z "$PRINTIFY_API_TOKEN" ] || [ -z "$PRINTIFY_SHOP_ID" ]; then
-            echo "::error::Add PRINTIFY_API_TOKEN and PRINTIFY_SHOP_ID in Settings -> Secrets and variables -> Actions first."
+          if [ -z "$PRINTIFY_API_TOKEN" ]; then
+            echo "::error::Add the PRINTIFY_API_TOKEN secret in Settings -> Secrets and variables -> Actions first."
             exit 1
           fi
       - uses: actions/checkout@v4
@@ -32,6 +32,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Find Printify shop id
+        run: |
+          id="${PRINTIFY_SHOP_ID_SECRET:-$(python3 tools/printify_shop.py)}"
+          echo "Using Printify shop $id"
+          echo "PRINTIFY_SHOP_ID=$id" >> "$GITHUB_ENV"
       - name: Render print PNGs (300 DPI)
         run: |
           python3 build.py
