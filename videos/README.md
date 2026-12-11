@@ -10,6 +10,7 @@ shop's own SVG art from `site/assets/art`.
 | `v1_nap_song.py` | The Nap Song (Blorbo) |
 | `v2_peekaboo.py` | Peekaboo Critters (all six, surprise boxes) |
 | `v3_floppy_flop.py` | Do the Floppy Flop (dance challenge) |
+| `promo.py` | Five 15-18 s promo clips (`python3 videos/promo.py videos/out nap grumpus game fit drop`) |
 
 ## Setup
 

@@ -13,6 +13,7 @@ class Song:
         lines: list of dict(beat=start, notes=[(syllable, 'E4' or None, beats)], show=True, instr=False)."""
         self.bpm, self.chords, self.transpose, self.style = bpm, chords, transpose, style
         self.spb = 60.0 / bpm
+        self.lead_gain = 0.55
         self.lines = []
         self.notes = []  # (t0, t1, midi, syl, line_idx, instr)
         for li, L in enumerate(lines):
@@ -47,7 +48,7 @@ class Song:
         for (t0, t1, m, syl, li, instr) in self.notes:
             f = A.mtof(m)
             dur = t1 - t0
-            g = 0.55 if instr else 0.7
+            g = self.lead_gain if instr else 0.7
             mix.add(t0, A.lead(f, dur), g, 0.0)
             mix.add(t0, A.glock(f * 2), 0.16 if style != 'lullaby' else 0.22, 0.3)
         # chords + bass
