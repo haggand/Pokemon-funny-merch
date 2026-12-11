@@ -9,6 +9,10 @@ on:
         description: "Recreate these products (comma separated ids, e.g. toast-sweats,ghost-sweats)"
         type: string
         default: ""
+      explore:
+        description: "Dry run only: blank:provider pairs to inspect, e.g. 12882:217"
+        type: string
+        default: ""
       dry_run:
         description: "Only show what would be created"
         type: boolean
@@ -50,6 +54,8 @@ jobs:
           for d in print-files/drops/*/; do [ -d "$d" ] && node tools/render_print_pngs.js "$RUNNER_TEMP/png" "$d"; done
       - name: List premium garments (dry run only)
         if: ${{ inputs.dry_run }}
+        env:
+          EXPLORE_BLUEPRINTS: ${{ inputs.explore }}
         run: python3 tools/printify_explore.py
       - name: Create products in Printify
         env:
