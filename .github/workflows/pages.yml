@@ -22,7 +22,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
       PRINTIFY_API_TOKEN: ${{ secrets.PRINTIFY_API_TOKEN }}
-      PRINTIFY_SHOP_ID: ${{ secrets.PRINTIFY_SHOP_ID }}
+      PRINTIFY_SHOP_ID_SECRET: ${{ secrets.PRINTIFY_SHOP_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,6 +31,12 @@ jobs:
 
       # 1. Build once to write worker/catalog.json (prices + Printify ids).
       - run: python3 build.py
+      - name: Find Printify shop id
+        if: env.PRINTIFY_API_TOKEN != ''
+        run: |
+          id="${PRINTIFY_SHOP_ID_SECRET:-$(python3 tools/printify_shop.py)}"
+          echo "Using Printify shop $id"
+          echo "PRINTIFY_SHOP_ID=$id" >> "$GITHUB_ENV"
 
       # 2. Deploy the checkout worker (Stripe + Printify) to Cloudflare.
       #    Skipped (site still deploys, checkout off) until all secrets exist.

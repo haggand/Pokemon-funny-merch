@@ -72,7 +72,7 @@ Stripe **test** payments (keys starting `sk_test_`) only check the Printify prod
    | `CLOUDFLARE_API_TOKEN` | Cloudflare API token |
    | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account id |
    | `PRINTIFY_API_TOKEN` | Printify personal access token |
-   | `PRINTIFY_SHOP_ID` | Printify API store id |
+   | `PRINTIFY_SHOP_ID` | Optional: Printify API store id (looked up from the token if left out) |
 
    Never paste these keys into chat, code or the CSV files.
 5. **Product ids:** easiest is **Actions → Create Printify products → Run workflow**. It uploads all designs, creates the products in your Printify API store, fills in `data/printify.csv` and redeploys. Then open each product in Printify to check the print placement. Or create them by hand and put each Printify product id in `data/printify.csv` (not secret). If a product comes in several colors, put the color name in `printify_color`. Products without an id can't be checked out.
