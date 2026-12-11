@@ -18,6 +18,26 @@ Valid `type` values: `tee`, `hoodie`, `sweatpants`, `shorts`. Valid `critter` va
 
 `.github/workflows/pages.yml` rebuilds and deploys the site on every push to `main`. One-time setup: in the repo go to **Settings → Pages → Build and deployment → Source** and pick **GitHub Actions**.
 
+## Custom domain: memecrittermart.com
+
+Because the site deploys with a GitHub Actions workflow, the domain is set in **Settings → Pages → Custom domain** (a `CNAME` file in the repo is ignored).
+
+DNS records at your registrar:
+
+| Type | Host | Value |
+|---|---|---|
+| A | @ | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+| AAAA | @ | 2606:50c0:8000::153 |
+| AAAA | @ | 2606:50c0:8001::153 |
+| AAAA | @ | 2606:50c0:8002::153 |
+| AAAA | @ | 2606:50c0:8003::153 |
+| CNAME | www | haggand.github.io |
+
+Then enter `memecrittermart.com` as the custom domain, wait for the DNS check to pass, and tick **Enforce HTTPS**.
+
 ## Conversion features
 
 - Announcement bar and free-shipping progress bar in the cart (nudges bigger orders)
