@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="Toasty Legs Sweatpants">
 <ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
-<path d="M84 26 H216 L230 268 H166 L150 112 L134 268 H70 Z" fill="#fde68a" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
+<path d="M84 26 H216 L230 268 H166 L150 112 L134 268 H70 Z" fill="#e8dcc4" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
 <path d="M84 26 H216 V48 H84 Z" fill="#000" opacity=".12"/><path d="M144 48 q6 22 0 30 M156 48 q-6 22 0 30" fill="none" stroke="#fff" stroke-width="3"/><path d="M72 246 H132 M168 246 H228" stroke="#1f1235" stroke-width="4" opacity=".35"/>
 <g transform="translate(86.0 62) scale(0.52)"><g transform="translate(50 50) scale(0.9)">
 <path d="M-34 46 V-10 q-12 -4 -12 -18 q0 -22 46 -22 q46 0 46 22 q0 14 -12 18 V46 Z" fill="#b45309" stroke="#1f1235" stroke-width="4" stroke-linejoin="round"/>
