@@ -41,7 +41,7 @@ PROVIDERS = ["Monster Digital", "SwiftPOD", "Printify Choice", "Sensaria", "Prin
 
 # Common Printify color names -> hex, used to find the closest garment color.
 COLORS = {
-    "White": "#ffffff", "Natural": "#f3ead8", "Soft Cream": "#f4ecd9", "Cream": "#f5efe0", "Ivory": "#f8f4e6",
+    "White": "#ffffff", "Natural": "#f3ead8", "Soft Cream": "#f4ecd9", "Cream": "#f5efe0", "Ivory": "#efe6d2",
     "Light Pink": "#f7d4dc", "Pink": "#f6bfd0", "Soft Pink": "#f8cfdc", "Pale Pink": "#f6d9e1", "Azalea": "#f5a9c4",
     "Yellow": "#f8e36a", "Daisy": "#f7dc5a", "Light Yellow": "#fbefa3", "Banana Cream": "#f9eaa0", "Lemon": "#f6ec7a",
     "Light Blue": "#c6dcef", "Baby Blue": "#b7d2ea", "Carolina Blue": "#86b4dc", "Aqua": "#5fc3d6", "Sky": "#9fd2ec",
@@ -51,7 +51,7 @@ COLORS = {
     "Grey Heather": "#c5c5c5", "Light Steel": "#cfd6dc", "Heather Dust": "#e6dccd", "Sport Gray": "#c3c3c3", "Ash Grey": "#e3e3e3",
     "Ash": "#e3e3e3",
     # Comfort Colors garment-dyed pastels (sweatpants and shorts)
-    "Peachy": "#f6c7a9", "Hydrangea": "#aab9dd", "Neon Violet": "#c8a8e6", "Sport Grey": "#c3c3c3", "Athletic Heather": "#c9c9c9", "Heather Grey": "#c5c5c5", "Silver": "#cfcfcf",
+    "Peachy": "#f6c7a9", "Hydrangea": "#aab9dd", "Neon Violet": "#c8a8e6", "Blue Jean": "#8aa0bd", "Sport Grey": "#c3c3c3", "Athletic Heather": "#c9c9c9", "Heather Grey": "#c5c5c5", "Silver": "#cfcfcf",
 }
 
 
