@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="Headache.exe Tee">
+<ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
+<path d="M95 42 L122 30 Q150 52 178 30 L205 42 L262 84 L236 122 L212 106 L212 272 L88 272 L88 106 L64 122 L38 84 Z" fill="#c7f0ff" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
+<path d="M122 30 Q150 52 178 30" fill="none" stroke="#1f1235" stroke-width="5" opacity=".35"/>
+<g transform="translate(150 140) scale(0.7)">
+<circle cx="0" cy="6" r="40" fill="#fde047" stroke="#1f1235" stroke-width="4"/>
+<path d="M-6 -34 q4 -14 12 -2 q2 -12 10 0" fill="none" stroke="#1f1235" stroke-width="3" stroke-linecap="round"/>
+<circle cx="-15" cy="-2" r="11" fill="#fff" stroke="#1f1235" stroke-width="3"/><circle cx="15" cy="-2" r="11" fill="#fff" stroke="#1f1235" stroke-width="3"/>
+<circle cx="-20" cy="-5" r="3.5" fill="#1f1235"/><circle cx="19" cy="2" r="3.5" fill="#1f1235"/>
+<ellipse cx="0" cy="22" rx="22" ry="9" fill="#fb923c" stroke="#1f1235" stroke-width="3"/>
+<path d="M-20 22 h40" stroke="#1f1235" stroke-width="2"/>
+<text x="34" y="-26" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="#ec4899">?</text>
+<text x="-48" y="-22" font-family="Arial Black,Arial" font-weight="900" font-size="16" fill="#3b82f6">?</text></g>
+<text x="150" y="222" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="13.0" fill="#1f1235">HEADACHE.EXE</text>
+</svg>

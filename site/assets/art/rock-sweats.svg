@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="Unbothered Sweatpants">
+<ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
+<path d="M84 26 H216 L230 268 H166 L150 112 L134 268 H70 Z" fill="#bbf7d0" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
+<path d="M84 26 H216 V48 H84 Z" fill="#000" opacity=".12"/><path d="M144 48 q6 22 0 30 M156 48 q-6 22 0 30" fill="none" stroke="#fff" stroke-width="3"/><path d="M72 246 H132 M168 246 H228" stroke="#1f1235" stroke-width="4" opacity=".35"/>
+<g transform="translate(110 120) scale(0.42)">
+<path d="M-44 40 L-48 4 L-30 -30 L2 -42 L34 -28 L48 6 L40 40 Z" fill="#a8a29e" stroke="#1f1235" stroke-width="4" stroke-linejoin="round"/>
+<path d="M-30 -14 l8 -4 M24 -18 l6 6 M-36 24 l10 4" stroke="#78716c" stroke-width="3" stroke-linecap="round"/>
+<path d="M-24 -6 l16 6 M24 -6 l-16 6" stroke="#1f1235" stroke-width="5" stroke-linecap="round"/>
+<circle cx="-14" cy="6" r="4" fill="#1f1235"/><circle cx="14" cy="6" r="4" fill="#1f1235"/>
+<path d="M-14 28 q14 -12 28 0" fill="none" stroke="#1f1235" stroke-width="4" stroke-linecap="round"/>
+<path d="M30 -44 q8 -8 16 0 q-8 8 -16 0" fill="#60a5fa" opacity=".9"/></g>
+<text x="108" y="196" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="7.5" fill="#1f1235">UNBOTHERED</text>
+</svg>
