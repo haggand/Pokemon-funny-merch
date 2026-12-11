@@ -230,6 +230,12 @@ footer .fine{opacity:.6;margin-top:24px}
 .early input{flex:1;min-width:180px;border:3px solid var(--ink);border-radius:999px;padding:11px 16px;font:inherit}
 .badge.Limited{background:var(--ink);color:#fff}
 .card.locked .add,.modal .add.locked{background:#e5e7eb;cursor:not-allowed;box-shadow:none}
+.card .pic img.back{position:absolute;inset:0;margin:auto;opacity:0;transition:opacity .25s}
+.card:hover .pic img.back{opacity:1}
+.card:hover .pic img.back + .flip{opacity:0}
+.flip{position:absolute;bottom:12px;left:12px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 10px;font-weight:800;font-size:.75rem}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.views figure{margin:0;text-align:center;font-weight:800;font-size:.85rem}
 .vault .card .pic img{filter:grayscale(.9);opacity:.55}
 .vault .badge{background:#9ca3af}
 .vault .card:hover{transform:none}
@@ -674,6 +680,10 @@ const PRODUCTS = [
   "badge": "Limited",
   "description": "Blorbo's only resolution: more naps. Embroidered on a heavy stone-washed AS Colour tee that feels broken-in from day one. January only, never coming back.",
   "finish": "Stone-wash tee \u00b7 embroidered",
+  "back": false,
+  "backNote": "",
+  "ink": "",
+  "imageBack": null,
   "embroidered": true,
   "washed": true,
   "image": "assets/art/jan27-nap-tee.svg",
@@ -693,13 +703,17 @@ const PRODUCTS = [
   "typeLabel": "Hoodie",
   "critter": "Blorbo",
   "critterKey": "blorbo",
-  "color": "#a9c4d8",
+  "color": "#e9e1cf",
   "slogan": "NEW YEAR SAME NAP",
   "price": 78.0,
   "compareAt": null,
   "badge": "Limited",
-  "description": "Hibernation mode, activated. Embroidered on a pigment-dyed Independent Trading hoodie with that soft, faded vintage look. January only.",
-  "finish": "Vintage-wash hoodie \u00b7 embroidered",
+  "description": "Hibernation mode, activated. A heavy 14.5 oz vintage-wash hoodie with Blorbo embroidered on the chest and NEW YEAR SAME NAP printed big across the back. January only, never reprinted.",
+  "finish": "Vintage heavyweight hoodie \u00b7 embroidered + back print",
+  "back": true,
+  "backNote": "DROP 01 \u00b7 JAN 2027",
+  "ink": "",
+  "imageBack": "assets/art/jan27-nap-hoodie-back.svg",
   "embroidered": true,
   "washed": true,
   "image": "assets/art/jan27-nap-hoodie.svg",
@@ -726,6 +740,10 @@ const PRODUCTS = [
   "badge": "Limited",
   "description": "Grumpus was asked about his New Year goals. This is his full answer. Embroidered on a heavy stone-washed tee. Limited January drop.",
   "finish": "Stone-wash tee \u00b7 embroidered",
+  "back": false,
+  "backNote": "",
+  "ink": "",
+  "imageBack": null,
   "embroidered": true,
   "washed": true,
   "image": "assets/art/jan27-nah-tee.svg",
@@ -752,6 +770,10 @@ const PRODUCTS = [
   "badge": "Limited",
   "description": "Zero goals, maximum comfort. Heavyweight fleece sweatpants with an embroidered Grumpus on the hip. January only.",
   "finish": "Fleece sweats \u00b7 embroidered",
+  "back": false,
+  "backNote": "",
+  "ink": "",
+  "imageBack": null,
   "embroidered": true,
   "washed": false,
   "image": "assets/art/jan27-nah-sweats.svg",
@@ -771,13 +793,17 @@ const PRODUCTS = [
   "typeLabel": "Hoodie",
   "critter": "Derp Duck",
   "critterKey": "duck",
-  "color": "#e8b7c4",
+  "color": "#2b2a30",
   "slogan": "WHAT YEAR IS IT?",
   "price": 78.0,
   "compareAt": null,
   "badge": "Limited",
-  "description": "Derp Duck slept through New Year's Eve and is still catching up. Embroidered on a pigment-dyed vintage-wash hoodie. Limited January drop.",
-  "finish": "Vintage-wash hoodie \u00b7 embroidered",
+  "description": "Derp Duck slept through New Year's Eve. A heavy 14.5 oz washed-black vintage hoodie with Derp Duck embroidered on the chest and WHAT YEAR IS IT? printed in cream across the back. January only.",
+  "finish": "Vintage heavyweight hoodie \u00b7 embroidered + back print",
+  "back": true,
+  "backNote": "DROP 01 \u00b7 JAN 2027",
+  "ink": "#f3ead8",
+  "imageBack": "assets/art/jan27-year-hoodie-back.svg",
   "embroidered": true,
   "washed": true,
   "image": "assets/art/jan27-year-hoodie.svg",
@@ -870,6 +896,7 @@ function cardHtml(p){
       <div class="pic" style="--tint:${tint(p.color)}" ${st.soldOut ? "" : `data-view="${p.id}"`}>
         ${p.badge ? `<span class="badge ${p.badge}">${p.badge}</span>` : ""}
         <img src="${p.image}" alt="${p.name}" loading="lazy">
+        ${p.imageBack ? `<img class="back" src="${p.imageBack}" alt="${p.name}, back" loading="lazy"><span class="flip">↻ Hover for back</span>` : ""}
         ${st.soldOut ? "" : `<span class="quick">👀 Quick look</span>`}
       </div>
       <div class="body">
@@ -897,7 +924,9 @@ $("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.ta
 function quickView(id){
   const p = PRODUCTS.find(x => x.id === id);
   openModal(`
-    <div class="pic" style="--tint:${tint(p.color)}"><img src="${p.image}" alt="${p.name}" style="width:100%"></div>
+    <div class="pic" style="--tint:${tint(p.color)}">${p.imageBack
+      ? `<div class="views"><figure><img src="${p.image}" alt="${p.name}, front" style="width:100%"><figcaption>Front</figcaption></figure><figure><img src="${p.imageBack}" alt="${p.name}, back" style="width:100%"><figcaption>Back</figcaption></figure></div>`
+      : `<img src="${p.image}" alt="${p.name}" style="width:100%">`}</div>
     <div class="info">
       <button class="x" aria-label="Close">✕</button>
       <div class="meta">${p.finish || p.typeLabel} · starring ${p.critter}</div>

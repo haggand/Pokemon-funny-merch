@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="What Year Is It Hoodie">
+<ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
+<path d="M104 50 Q100 14 150 12 Q200 14 196 50 L214 56 L262 108 L250 262 L222 262 L214 136 L214 274 L86 274 L86 136 L78 262 L50 262 L38 108 L86 56 Z" fill="#2b2a30" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
+<defs><clipPath id="gc"><path d="M104 50 Q100 14 150 12 Q200 14 196 50 L214 56 L262 108 L250 262 L222 262 L214 136 L214 274 L86 274 L86 136 L78 262 L50 262 L38 108 L86 56 Z"/></clipPath>
+<filter id="wash" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.022 0.05" numOctaves="3" seed="11"/>
+<feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.4 0 0 0 -1.15"/></filter></defs>
+<rect x="0" y="0" width="300" height="300" filter="url(#wash)" clip-path="url(#gc)" opacity="0.18"/>
+<path d="M104 50 Q100 14 150 12 Q200 14 196 50 L214 56 L262 108 L250 262 L222 262 L214 136 L214 274 L86 274 L86 136 L78 262 L50 262 L38 108 L86 56 Z" fill="none" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
+<path d="M110 50 Q150 70 190 50" fill="none" stroke="#1f1235" stroke-width="5" opacity=".35"/>
+<g transform="translate(88.0 84) scale(0.62)"><text x="100" y="23.4" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="27.2" fill="#f3ead8">WHAT YEAR</text>
+<text x="100" y="51.1" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="27.2" fill="#f3ead8">IS IT?</text>
+<text x="100" y="77.1" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="11" letter-spacing="2" fill="#f3ead8">DROP 01 · JAN 2027</text></g>
+</svg>

@@ -161,10 +161,11 @@ def pinned_choice(p):
         colors = sorted({v.get("options", {}).get("color", "") for v in variants})
         raise SystemExit(f"{p['name']}: color {p['garment_color']} not found. Options: {colors}")
     positions = {ph["position"] for ph in picked[0].get("placeholders", [])}
-    pos = p["position"].strip()
-    if pos not in positions:
-        raise SystemExit(f"{p['name']}: position {pos} not offered. Options: {sorted(positions)}")
-    return {"id": bp_id, "title": f"blank {bp_id}"}, prov, picked[0]["options"]["color"], picked, pos
+    wanted = [x.strip() for x in p["position"].split("|") if x.strip()]  # e.g. left_chest_embroidery|back_dtf
+    for pos in wanted:
+        if pos not in positions:
+            raise SystemExit(f"{p['name']}: position {pos} not offered. Options: {sorted(positions)}")
+    return {"id": bp_id, "title": f"blank {bp_id}"}, prov, picked[0]["options"]["color"], picked, wanted
 
 
 def main():
@@ -201,9 +202,13 @@ def main():
             summary.append(f"- {p['name']}: already linked ({row['printify_product_id']})")
             continue
         if (p.get("blank_id") or "").strip():
-            bp, prov, color, variants, pos = pinned_choice(p)
+            bp, prov, color, variants, wanted = pinned_choice(p)
             bp["title"] = next((b["title"] for b in catalog if b["id"] == bp["id"]), bp["title"])
-            spot = {"x": 0.5, "y": 0.5, "scale": 1, "angle": 0}
+            # First position gets <id>.png; a back position gets <id>-back.png, high on the back.
+            areas = [(pos, "-back" if "back" in pos else "",
+                      {"x": 0.5, "y": 0.3, "scale": 0.9, "angle": 0} if "back" in pos else {"x": 0.5, "y": 0.5, "scale": 1, "angle": 0})
+                     for pos in wanted]
+            pos = " + ".join(wanted)
         else:
             choice = None
             for bp in blueprint_candidates(catalog, p["type"])[:8]:
@@ -214,15 +219,19 @@ def main():
                 raise SystemExit(f"No light-colored {p['type']} found in Printify's catalog for {p['name']}")
             prov, color, variants = choice
             pos, spot = placement(p["type"], variants[0])
+            areas = [(pos, "", spot)]
         line = f"- {p['name']}: {bp['title']} by {prov['title']}, color {color}, sizes {len(variants)}, print on {pos}"
         if dry:
             summary.append(line + " (dry run)")
             if p["id"] in replacing:
                 row["printify_product_id"] = replacing.pop(p["id"])
             continue
-        png = png_dir / f"{p['id']}.png"
-        upload = call("POST", "/uploads/images.json",
-                      {"file_name": png.name, "contents": base64.b64encode(png.read_bytes()).decode()})
+        placeholders = []
+        for area, suffix, where in areas:
+            png = png_dir / f"{p['id']}{suffix}.png"
+            upload = call("POST", "/uploads/images.json",
+                          {"file_name": png.name, "contents": base64.b64encode(png.read_bytes()).decode()})
+            placeholders.append({"position": area, "images": [{"id": upload["id"], **where}]})
         price = round(float(p["price"]) * 100)
         created = call("POST", f"/shops/{shop}/products.json", {
             "title": p["name"],
@@ -232,7 +241,7 @@ def main():
             "variants": [{"id": v["id"], "price": price, "is_enabled": True} for v in variants],
             "print_areas": [{
                 "variant_ids": [v["id"] for v in variants],
-                "placeholders": [{"position": pos, "images": [{"id": upload["id"], **spot}]}],
+                "placeholders": placeholders,
             }],
         })
         row["printify_product_id"] = created["id"]
