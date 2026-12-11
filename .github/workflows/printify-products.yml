@@ -48,6 +48,9 @@ jobs:
           npx playwright install --with-deps chromium
           node tools/render_print_pngs.js "$RUNNER_TEMP/png"
           for d in print-files/drops/*/; do [ -d "$d" ] && node tools/render_print_pngs.js "$RUNNER_TEMP/png" "$d"; done
+      - name: List premium garments (dry run only)
+        if: ${{ inputs.dry_run }}
+        run: python3 tools/printify_explore.py
       - name: Create products in Printify
         env:
           REDO_PRODUCTS: ${{ inputs.redo }}
