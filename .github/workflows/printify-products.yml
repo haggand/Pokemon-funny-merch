@@ -47,6 +47,7 @@ jobs:
           npm install --no-save playwright@1
           npx playwright install --with-deps chromium
           node tools/render_print_pngs.js "$RUNNER_TEMP/png"
+          for d in print-files/drops/*/; do [ -d "$d" ] && node tools/render_print_pngs.js "$RUNNER_TEMP/png" "$d"; done
       - name: Create products in Printify
         env:
           REDO_PRODUCTS: ${{ inputs.redo }}

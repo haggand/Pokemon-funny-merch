@@ -209,6 +209,36 @@ footer .fine{opacity:.6;margin-top:24px}
   border-radius:999px;font-weight:800;z-index:90;visibility:hidden;transition:transform .3s,visibility .3s cubic-bezier(.2,.9,.3,1.3);display:flex;gap:10px;align-items:center}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 .toast button{background:var(--yellow);border:0;border-radius:999px;padding:6px 12px;font-weight:800}
+/* monthly drop + vault */
+.drop-sec{background:var(--accent,#a5b4fc);border-top:4px solid var(--ink);border-bottom:4px solid var(--ink);
+  background-image:radial-gradient(rgba(255,255,255,.45) 2px,transparent 2px);background-size:22px 22px}
+.drop-head{display:grid;grid-template-columns:1.2fr .8fr;gap:26px;align-items:center;margin-bottom:28px}
+@media(max-width:860px){.drop-head{grid-template-columns:1fr}}
+.drop-kicker{display:inline-block;background:var(--ink);color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;font-size:.9rem;
+  transform:rotate(-2deg);margin-bottom:12px}
+.drop-head h2{font-size:clamp(2.3rem,5vw,3.6rem)}
+.drop-head p{font-size:1.12rem;font-weight:700;margin:12px 0 0;max-width:560px}
+.clock{background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);padding:18px;text-align:center}
+.clock .lbl{font-weight:800;margin-bottom:10px}
+.clock .units{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.clock .u{background:var(--ink);color:#fff;border-radius:14px;padding:10px 4px}
+.clock .u b{display:block;font-family:Fredoka;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1}
+.clock .u small{font-weight:800;font-size:.72rem;opacity:.8;text-transform:uppercase}
+.clock .sub{font-size:.85rem;font-weight:700;margin-top:10px}
+.early[hidden]{display:none}
+.early{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.early input{flex:1;min-width:180px;border:3px solid var(--ink);border-radius:999px;padding:11px 16px;font:inherit}
+.badge.Limited{background:var(--ink);color:#fff}
+.card.locked .add,.modal .add.locked{background:#e5e7eb;cursor:not-allowed;box-shadow:none}
+.vault .card .pic img{filter:grayscale(.9);opacity:.55}
+.vault .badge{background:#9ca3af}
+.vault .card:hover{transform:none}
+.vault .pic::after{content:"SOLD OUT";position:absolute;inset:auto 8% 40% 8%;text-align:center;font-family:Fredoka;font-weight:700;
+  font-size:2rem;color:#ef4444;border:4px solid #ef4444;border-radius:14px;background:rgba(255,255,255,.85);transform:rotate(-12deg)}
+.vault-drop{margin-bottom:34px}
+.vault-drop h3{font-size:1.5rem;margin-bottom:14px}
+.vault-empty{background:#fff;border:3px dashed var(--ink);border-radius:var(--radius);padding:30px;text-align:center;font-weight:700}
+.vault-empty svg{width:90px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -216,13 +246,13 @@ footer .fine{opacity:.6;margin-top:24px}
 <body>
 
 <div class="announce" aria-label="Announcements"><div class="track">
-  <span>🚚 Free shipping on orders over $60</span><span>🎮 Play Critter Catch, win 10% off</span><span>🔒 Secure checkout with Stripe</span><span>🧵 Printed on demand, made to order</span>
-  <span>🚚 Free shipping on orders over $60</span><span>🎮 Play Critter Catch, win 10% off</span><span>🔒 Secure checkout with Stripe</span><span>🧵 Printed on demand, made to order</span>
+  <span>🔥 New limited drop every month</span><span>🚚 Free shipping on orders over $60</span><span>🎮 Play Critter Catch, win 10% off</span><span>🔒 Secure checkout with Stripe</span><span>🧵 Printed on demand, made to order</span>
+  <span>🔥 New limited drop every month</span><span>🚚 Free shipping on orders over $60</span><span>🎮 Play Critter Catch, win 10% off</span><span>🔒 Secure checkout with Stripe</span><span>🧵 Printed on demand, made to order</span>
 </div></div>
 
 <header><div class="wrap nav">
   <a class="logo" href="#top" id="logo"><span id="logoArt"></span>Meme Critter <b>Mart</b></a>
-  <nav><a href="#shop">Shop</a><a href="#game">Win 10% off</a><a href="#reviews">Why us</a><a href="#faq">FAQ</a></nav>
+  <nav><a href="#drop">🔥 Drop</a><a href="#shop">Shop</a><a href="#vault">Vault</a><a href="#game">Win 10% off</a><a href="#reviews">Why us</a><a href="#faq">FAQ</a></nav>
   <button class="btn small cart-btn" id="openCart" aria-label="Open cart">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
 </div></header>
 
@@ -244,12 +274,37 @@ footer .fine{opacity:.6;margin-top:24px}
   </div>
 </div></section>
 
+<section id="drop" class="drop-sec" hidden><div class="wrap">
+  <div class="drop-head">
+    <div>
+      <span class="drop-kicker" id="dropKicker">🔥 Limited drop</span>
+      <h2 id="dropName"></h2>
+      <p id="dropTag"></p>
+    </div>
+    <div class="clock">
+      <div class="lbl" id="clockLbl"></div>
+      <div class="units">
+        <div class="u"><b id="cdD">0</b><small>days</small></div><div class="u"><b id="cdH">0</b><small>hrs</small></div>
+        <div class="u"><b id="cdM">0</b><small>min</small></div><div class="u"><b id="cdS">0</b><small>sec</small></div>
+      </div>
+      <div class="sub" id="clockSub"></div>
+      <form class="early" id="earlyForm"><input type="email" required placeholder="you@email.com" aria-label="Email for early access"><button class="btn small pink">Get early access</button></form>
+    </div>
+  </div>
+  <div class="grid" id="dropGrid"></div>
+</div></section>
+
 <section id="shop"><div class="wrap">
   <div class="sec-head">
     <div><h2>Fresh critter drip 🔥</h2><p>__PRODUCT_COUNT__ goofy designs. Pick a size, add to cart, done.</p></div>
     <div class="chips" id="chips"></div>
   </div>
   <div class="grid" id="grid"></div>
+</div></section>
+
+<section id="vault" class="vault"><div class="wrap">
+  <div class="sec-head"><div><h2>The Drop Vault 🔒</h2><p>Past limited drops. Retired forever, never reprinted. Don't sleep on the next one.</p></div></div>
+  <div id="vaultBody"></div>
 </div></section>
 
 <section id="game" class="game-sec"><div class="wrap game-grid">
@@ -302,7 +357,7 @@ footer .fine{opacity:.6;margin-top:24px}
 
 <section><div class="wrap"><div class="news">
   <h2>Join the Critter Club 💌</h2>
-  <p>New drops, secret codes and dumb jokes. No spam, pinky promise.</p>
+  <p>Early access to every monthly drop, secret codes and dumb jokes. No spam, pinky promise.</p>
   <form id="newsForm"><input type="email" required placeholder="you@email.com" aria-label="Email"><button class="btn">Sign me up</button></form>
 </div></div></section>
 </main>
@@ -341,6 +396,8 @@ footer .fine{opacity:.6;margin-top:24px}
 <script>
 const PRODUCTS = /*__PRODUCTS__*/[];
 const CRITTERS = /*__CRITTERS__*/{};
+const DROPS = /*__DROPS__*/[];
+const SIGNUP = /*__SIGNUP__*/{};
 const CODE = "CRITTER10", FREE_SHIP = 60, SHIP_COST = 5.99, GOAL = 15, GAME_TIME = 20;
 const $ = s => document.querySelector(s);
 const money = n => "$" + n.toFixed(2);
@@ -397,22 +454,26 @@ function renderChips(){
 function priceHtml(p){ return `${money(p.price)}${p.compareAt ? `<s>${money(p.compareAt)}</s>` : ""}`; }
 function sizeHtml(p){ return p.sizes.map(s => `<button class="size ${picked[p.id] === s ? "on" : ""}" data-size="${s}" data-id="${p.id}">${s}</button>`).join(""); }
 function renderGrid(){
-  const list = PRODUCTS.filter(p => filter === "all" || p.type === filter);
-  $("#grid").innerHTML = list.map(p => `
-    <article class="card">
-      <div class="pic" style="--tint:${tint(p.color)}" data-view="${p.id}">
+  const list = PRODUCTS.filter(p => !p.drop && (filter === "all" || p.type === filter));
+  $("#grid").innerHTML = list.map(cardHtml).join("");
+}
+function cardHtml(p){
+  const st = buyState(p);
+  return `
+    <article class="card ${st.ok ? "" : "locked"}">
+      <div class="pic" style="--tint:${tint(p.color)}" ${st.soldOut ? "" : `data-view="${p.id}"`}>
         ${p.badge ? `<span class="badge ${p.badge}">${p.badge}</span>` : ""}
         <img src="${p.image}" alt="${p.name}" loading="lazy">
-        <span class="quick">👀 Quick look</span>
+        ${st.soldOut ? "" : `<span class="quick">👀 Quick look</span>`}
       </div>
       <div class="body">
         <div class="meta">${p.typeLabel} · starring ${p.critter}</div>
         <h3>${p.name}</h3>
         <div class="price">${priceHtml(p)}</div>
-        <div class="sizes">${sizeHtml(p)}</div>
-        <button class="btn small full add" data-add="${p.id}">Add to cart</button>
+        ${st.soldOut ? "" : `<div class="sizes">${sizeHtml(p)}</div>`}
+        <button class="btn small full add" ${st.ok ? `data-add="${p.id}"` : "disabled"}>${st.ok ? "Add to cart" : st.label}</button>
       </div>
-    </article>`).join("");
+    </article>`;
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-f],[data-size],[data-add],[data-view]");
@@ -438,7 +499,9 @@ function quickView(id){
       <div class="price">${priceHtml(p)}</div>
       <p>${p.description}</p>
       <div><b>Size</b><div class="sizes" style="margin-top:6px">${sizeHtml(p)}</div></div>
-      <button class="btn pink full" data-add="${p.id}">Add to cart · ${money(p.price)}</button>
+      ${(st => st.ok ? `<button class="btn pink full add" data-add="${p.id}">Add to cart · ${money(p.price)}</button>`
+        : `<button class="btn full add locked" disabled>${st.label}</button>`)(buyState(p))}
+      ${p.drop ? `<div class="meta">🔥 Limited drop: ${dropById(p.drop).name}. Gone when the timer hits zero.</div>` : ""}
       <div class="meta">🚚 Free shipping over $60 · 🧵 Printed just for you</div>
     </div>`);
 }
@@ -449,6 +512,8 @@ let promo = store.get("mcm_promo", null);
 function saveCart(){ store.set("mcm_cart", cart); store.set("mcm_promo", promo); renderCart(); }
 function addToCart(id, btn){
   const p = PRODUCTS.find(x => x.id === id);
+  const st = buyState(p);
+  if (!st.ok){ toast(st.label); return; }
   if (!picked[id]){
     toast("Pick a size first 👕");
     document.querySelectorAll(`.sizes [data-id="${id}"]`).forEach(b => b.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"none"}], {duration:250, iterations:2}));
@@ -561,7 +626,20 @@ function toast(text, action, fn){
   if (action) t.querySelector("button").onclick = () => { fn(); t.classList.remove("show"); };
   t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2600);
 }
-$("#newsForm").onsubmit = e => { e.preventDefault(); e.target.reset(); toast("You're in the Critter Club! 💌"); confetti(); };
+/* ---------- email signup (newsletter + drop early access) ----------
+   Set signup_action in data/settings.json to your email tool's form URL to save signups. */
+function signup(e, msg){
+  e.preventDefault();
+  const email = e.target.querySelector("input[type=email]").value.trim();
+  if (SIGNUP.action){
+    const fd = new FormData(); fd.append(SIGNUP.field || "email", email);
+    fetch(SIGNUP.action, {method: "POST", body: fd, mode: "no-cors"}).catch(() => {});
+  }
+  store.set("mcm_signed_up", true);
+  e.target.reset(); toast(msg); confetti();
+}
+$("#newsForm").onsubmit = e => signup(e, "You're in the Critter Club! 💌");
+$("#earlyForm").onsubmit = e => signup(e, "You're on the list! Watch your inbox for the early access link 🔑");
 
 /* ---------- Critter Catch mini game ---------- */
 const GOOD = ["blorbo", "toast", "duck", "fish", "ghost"];
@@ -664,6 +742,81 @@ function confetti(){
     if (++f < 150) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height);
   })();
 }
+
+/* ---------- monthly limited drops ----------
+   Dates live in data/drops.csv. A drop is "upcoming" before its start, "live" until its end,
+   then it moves to the Vault as sold out. Subscribers get the early-access link
+   (?access=CODE) by email, which unlocks the drop early_hours before launch.
+   Preview any moment with ?now=2027-01-15 (for the shop owner). */
+const params = new URLSearchParams(location.search);
+const nowOverride = params.get("now") ? new Date(params.get("now")).getTime() : null;
+const now = () => nowOverride && !isNaN(nowOverride) ? nowOverride + (performance.now() - pageT0) : Date.now();
+const pageT0 = performance.now();
+DROPS.forEach(d => { d.t0 = new Date(d.starts).getTime(); d.t1 = new Date(d.ends).getTime(); d.tEarly = d.t0 - d.earlyHours * 3600e3; });
+const dropById = id => DROPS.find(d => d.id === id);
+if (params.get("access")){
+  const code = params.get("access").trim().toUpperCase();
+  const d = DROPS.find(x => x.earlyCode && x.earlyCode === code);
+  if (d){ store.set("mcm_early_" + d.id, true); setTimeout(() => toast(`🔑 Early access unlocked for ${d.name}!`), 600); }
+}
+function dropStatus(d, t = now()){
+  if (t >= d.t1) return "ended";
+  if (t >= d.t0) return "live";
+  return t >= d.tEarly && store.get("mcm_early_" + d.id, false) ? "early" : "upcoming";
+}
+function buyState(p){
+  if (!p.drop) return {ok: true};
+  const d = dropById(p.drop), s = dropStatus(d);
+  if (s === "live" || s === "early") return {ok: true};
+  if (s === "ended") return {ok: false, soldOut: true, label: "Sold out 🔒"};
+  return {ok: false, label: "Drops " + new Date(d.t0).toLocaleDateString(undefined, {month: "short", day: "numeric"})};
+}
+function featuredDrop(){
+  const t = now();
+  return DROPS.find(d => t >= d.t0 && t < d.t1) || DROPS.filter(d => t < d.t0).sort((a, b) => a.t0 - b.t0)[0];
+}
+const fmtDate = ms => new Date(ms).toLocaleString(undefined, {month: "long", day: "numeric", hour: "numeric", minute: "2-digit"});
+let shownDrop, shownStatus;
+function renderDrops(){
+  const d = featuredDrop();
+  $("#drop").hidden = !d;
+  if (d){
+    const s = dropStatus(d);
+    $("#drop").style.setProperty("--accent", d.accent);
+    $("#dropKicker").textContent = s === "live" ? "🔥 Live now · limited drop" : s === "early" ? "🔑 Early access · you're in" : "👀 Sneak peek · next drop";
+    $("#dropName").textContent = d.name;
+    $("#dropTag").textContent = d.tagline;
+    $("#earlyForm").hidden = s !== "upcoming";
+    $("#clockSub").textContent = s === "upcoming"
+      ? `Launches ${fmtDate(d.t0)}. Club members get in ${d.earlyHours} hours early.`
+      : `Ends ${fmtDate(d.t1)}. Then it's locked in the Vault forever.`;
+    $("#dropGrid").innerHTML = PRODUCTS.filter(p => p.drop === d.id).map(cardHtml).join("");
+  }
+  const t = now();
+  const past = DROPS.filter(x => t >= x.t1).sort((a, b) => b.t1 - a.t1);
+  $("#vaultBody").innerHTML = past.length ? past.map(x => `<div class="vault-drop"><h3>${x.name} · ${new Date(x.t0).toLocaleDateString(undefined, {month: "long", year: "numeric"})}</h3>
+      <div class="grid">${PRODUCTS.filter(p => p.drop === x.id).map(cardHtml).join("")}</div></div>`).join("")
+    : `<div class="vault-empty">${critterSvg("ghost")}<p>The Vault is empty... for now.<br>When a drop's timer runs out, its designs get locked in here forever.</p></div>`;
+  shownDrop = d; shownStatus = d && dropStatus(d);
+}
+function tickDrops(){
+  const d = featuredDrop();
+  if (d !== shownDrop || (d && dropStatus(d) !== shownStatus)){ renderDrops(); pruneCart(); renderGrid(); }
+  if (!d) return;
+  const s = dropStatus(d);
+  const target = s === "upcoming" || s === "early" ? d.t0 : d.t1;
+  $("#clockLbl").textContent = s === "live" ? "⏳ Ends in" : s === "early" ? "🔑 Early access! Public launch in" : "🚀 Drops in";
+  let left = Math.max(0, Math.floor((target - now()) / 1000));
+  [["#cdD", 86400], ["#cdH", 3600], ["#cdM", 60], ["#cdS", 1]].forEach(([id, n]) => { $(id).textContent = Math.floor(left / n); left %= n; });
+}
+// Drop items that can no longer be bought (drop ended) leave the cart.
+function pruneCart(){
+  const n = cart.length;
+  cart = cart.filter(l => { const p = PRODUCTS.find(x => x.id === l.id); return p && !buyState(p).soldOut; });
+  if (cart.length !== n) saveCart();
+}
+pruneCart();
+renderDrops(); tickDrops(); setInterval(tickDrops, 1000);
 
 renderChips(); renderGrid(); renderCart();
 </script>

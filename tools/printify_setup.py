@@ -6,7 +6,7 @@ renders the print PNGs first. Needs PRINTIFY_API_TOKEN and PRINTIFY_SHOP_ID.
 
 Usage: python3 tools/printify_setup.py <png-folder> [--dry-run]
 
-For every product in data/products.csv that has no Printify id yet it:
+For every product in data/products.csv and data/drop-products.csv that has no Printify id yet it:
   1. picks a garment (blueprint) and a US print provider from Printify's catalog,
   2. picks the garment color closest to the product's color on the site,
   3. uploads the print PNG and creates the product (sizes S-2XL, shop price).
@@ -148,8 +148,12 @@ def main():
     dry = "--dry-run" in sys.argv
     shop = os.environ["PRINTIFY_SHOP_ID"].strip()
 
-    with open(ROOT / "data" / "products.csv", newline="", encoding="utf-8") as f:
-        products = list(csv.DictReader(f))
+    products = []
+    for name in ("products.csv", "drop-products.csv"):  # regular catalog + monthly limited drops
+        path = ROOT / "data" / name
+        if path.exists():
+            with open(path, newline="", encoding="utf-8") as f:
+                products += list(csv.DictReader(f))
     map_path = ROOT / "data" / "printify.csv"
     rows = {}
     if map_path.exists():

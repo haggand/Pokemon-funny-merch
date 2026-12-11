@@ -14,6 +14,30 @@ All characters (Blorbo, Sparky Toast, Derp Duck, Grumpus, Floppy Fish, Ghosty) a
 
 Valid `type` values: `tee`, `hoodie`, `sweatpants`, `shorts`. Valid `critter` values: `blorbo`, `toast`, `duck`, `rock`, `fish`, `ghost`.
 
+## Monthly limited drops
+
+Each month gets a themed drop that sells for a set window, then retires to the **Drop Vault** as sold out (print on demand, so there's never leftover stock).
+
+- `data/drops.csv`: one row per drop: `id`, `name`, `tagline`, `starts`, `ends` (ISO dates with time zone, e.g. `2027-01-01T00:00:00-05:00`), `early_hours` (head start for subscribers), `early_code`, `accent` (section color).
+- `data/drop-products.csv`: the drop's items: same columns as `products.csv` plus `drop` (the drop's `id`). Drop items are priced about $3–5 above regular.
+- The page works out from the dates whether a drop is a sneak peek (countdown to launch), live (countdown to the end) or in the Vault, so it flips on its own without a rebuild.
+- Print files land in `print-files/drops/<drop id>/`.
+
+**New month checklist:** add a row to `drops.csv`, add 2–3 designs to `drop-products.csv`, run `python3 build.py`, render PNGs with `node tools/render_print_pngs.js <out-dir> print-files/drops/<drop id>`, upload them to your print provider, and push. Old drops stay in the CSVs so they show in the Vault.
+
+**Early access:** email your subscribers the link `https://memecrittermart.com/?access=<early_code>` a day before launch. It unlocks buying `early_hours` before the public start. (The code lives in the page, so it's a fun perk, not real security.)
+
+**Preview any date:** add `?now=2027-01-15` to the URL to see the site as it will look then.
+
+## Email signups
+
+Both the newsletter and the "Get early access" form post to the email tool set in `data/settings.json`:
+
+- `signup_action`: the form URL from your email tool. With Kit (free up to 10,000 subscribers): create a form, choose "HTML" embed, and copy the `action="https://app.kit.com/forms/<id>/subscriptions"` URL. Mailchimp's embedded-form URL works too (set `signup_field` to `EMAIL`).
+- `signup_field`: the email field name (`email_address` for Kit).
+
+Until `signup_action` is filled in, signups only show a thank-you on screen and aren't saved.
+
 ## Publishing on GitHub Pages
 
 `.github/workflows/pages.yml` rebuilds and deploys the site on every push to `main`. One-time setup: in the repo go to **Settings → Pages → Build and deployment → Source** and pick **GitHub Actions**.
@@ -86,4 +110,4 @@ Settings such as shipping countries (`SHIP_COUNTRIES`, US only by default), auto
 1. **Discount code:** the code lives in the page's JavaScript, so a savvy visitor could find it and skip the game. The worker creates the `CRITTER10` coupon in Stripe automatically.
 2. **Sales tax:** turn on Stripe Tax in the Stripe dashboard, then set `STRIPE_AUTOMATIC_TAX = "true"` in `worker/wrangler.toml`.
 3. **Reviews:** the three reviews are labelled samples. Replace them with real customer reviews (fake reviews break FTC rules).
-4. **Newsletter:** hook the signup form up to an email tool (e.g. Mailchimp, Klaviyo).
+4. **Newsletter:** fill in `data/settings.json` with your email tool's form URL (see Email signups).
