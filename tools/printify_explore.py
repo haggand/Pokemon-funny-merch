@@ -15,7 +15,11 @@ hits = [b for b in catalog if any(w in b["title"].lower() for w in WORDS)
         and any(k in b["title"].lower() for k in KINDS)
         and not any(x in b["title"] for x in ("Kids", "Youth", "Toddler", "Baby", "AOP"))]
 print(f"{len(hits)} premium-looking garments")
-for b in hits[:40]:
+for b in hits:
+    print(f"  {b['id']} {b['title']} | {b.get('brand')} {b.get('model')}")
+detail = [b for b in hits if "embroider" in b["title"].lower()
+          or any(w in b["title"].lower() for w in ("wash", "vintage", "pigment", "stone"))]
+for b in detail[:45]:
     print(f"\n## {b['id']} {b['title']} | {b.get('brand')} {b.get('model')}")
     try:
         provs = call("GET", f"/catalog/blueprints/{b['id']}/print_providers.json")
