@@ -47,6 +47,8 @@ COLORS = {
     "Light Blue": "#c6dcef", "Baby Blue": "#b7d2ea", "Carolina Blue": "#86b4dc", "Aqua": "#5fc3d6", "Sky": "#9fd2ec",
     "Mint": "#bfe8d0", "Mint Green": "#bfe8d0", "Heather Mint": "#b5dcc6", "Lime": "#b9df73", "Kiwi": "#a2c95a",
     "Lavender": "#cbbde8", "Orchid": "#d6b4e0", "Heather Prism Lilac": "#cdbfe0", "Light Purple": "#c7b6e6",
+    "Sand": "#e8dcc4", "Oatmeal Heather": "#e2d9c8", "Bone": "#ece4d4", "Light Grey": "#d6d6d6", "Heather Gray": "#c5c5c5",
+    "Grey Heather": "#c5c5c5", "Light Steel": "#cfd6dc", "Heather Dust": "#e6dccd", "Sport Gray": "#c3c3c3", "Ash Grey": "#e3e3e3",
     "Ash": "#e3e3e3", "Sport Grey": "#c3c3c3", "Athletic Heather": "#c9c9c9", "Heather Grey": "#c5c5c5", "Silver": "#cfcfcf",
 }
 
@@ -80,17 +82,17 @@ def call(method, path, body=None, retries=4):
     raise SystemExit(f"Printify {method} {path} kept failing, try again later")
 
 
-def pick_blueprint(catalog, kind):
+def blueprint_candidates(catalog, kind):
+    """Matching garments, best first: exact preferred titles, then titles containing them."""
     usable = [b for b in catalog if not any(w.lower() in b["title"].lower() for w in SKIP_WORDS)]
+    out = []
     for want in BLUEPRINTS[kind]:
-        exact = [b for b in usable if b["title"].lower() == want.lower()]
-        if exact:
-            return exact[0]
+        out += [b for b in usable if b["title"].lower() == want.lower() and b not in out]
     for want in BLUEPRINTS[kind]:
-        close = [b for b in usable if want.lower() in b["title"].lower()]
-        if close:
-            return close[0]
-    raise SystemExit(f"No Printify garment found for {kind}")
+        out += [b for b in usable if want.lower() in b["title"].lower() and b not in out]
+    if not out:
+        raise SystemExit(f"No Printify garment found for {kind}")
+    return out
 
 
 def norm_size(s):
@@ -116,12 +118,16 @@ def pick_provider_and_variants(blueprint_id, product_color, avoid_white):
         if not choices:
             choices = [c for c in full if not (avoid_white and c == "White")] or list(full)
         color = min(choices, key=lambda c: dist(COLORS.get(c, "#ffffff"), product_color))
-        score = (len(full[color]), -ranked.index(prov))
+        score = (color in COLORS, len(full[color]), -ranked.index(prov))
         if best is None or score > best[0]:
             best = (score, prov, color, full[color])
         if len(full[color]) == len(SIZES) and color in COLORS:
             break
+    if best is None:
+        return None
     _, prov, color, sized = best
+    if color not in COLORS:
+        return None  # only dark garments here; the dark-ink designs wouldn't show
     return prov, color, [sized[s] for s in SIZES if s in sized]
 
 
@@ -150,6 +156,15 @@ def main():
         with open(map_path, newline="", encoding="utf-8") as f:
             rows = {r["id"]: r for r in csv.DictReader(f)}
 
+    # Products to recreate: the old Printify product is deleted only after
+    # its replacement was created, so a failure never leaves a gap.
+    replacing = {}
+    for pid in [x.strip() for x in os.environ.get("REDO_PRODUCTS", "").split(",") if x.strip()]:
+        row = rows.get(pid)
+        if row and row.get("printify_product_id", "").strip():
+            replacing[pid] = row["printify_product_id"].strip()
+            row["printify_product_id"], row["printify_color"] = "", ""
+
     catalog = call("GET", "/catalog/blueprints.json")
     summary = []
     for p in products:
@@ -157,12 +172,20 @@ def main():
         if row["printify_product_id"].strip():
             summary.append(f"- {p['name']}: already linked ({row['printify_product_id']})")
             continue
-        bp = pick_blueprint(catalog, p["type"])
-        prov, color, variants = pick_provider_and_variants(bp["id"], p["color"], avoid_white=p["critter"] == "ghost")
+        choice = None
+        for bp in blueprint_candidates(catalog, p["type"])[:8]:
+            choice = pick_provider_and_variants(bp["id"], p["color"], avoid_white=p["critter"] == "ghost")
+            if choice:
+                break
+        if not choice:
+            raise SystemExit(f"No light-colored {p['type']} found in Printify's catalog for {p['name']}")
+        prov, color, variants = choice
         pos, spot = placement(p["type"], variants[0])
         line = f"- {p['name']}: {bp['title']} by {prov['title']}, color {color}, sizes {len(variants)}, print on {pos}"
         if dry:
             summary.append(line + " (dry run)")
+            if p["id"] in replacing:
+                row["printify_product_id"] = replacing.pop(p["id"])
             continue
         png = png_dir / f"{p['id']}.png"
         upload = call("POST", "/uploads/images.json",
@@ -182,6 +205,9 @@ def main():
         row["printify_product_id"] = created["id"]
         row["printify_color"] = color
         summary.append(line + f" -> {created['id']}")
+        if p["id"] in replacing:
+            call("DELETE", f"/shops/{shop}/products/{replacing.pop(p['id'])}.json")
+            summary.append(f"  (removed the old {p['name']} from Printify)")
         # Save after each product so a failure halfway keeps what worked.
         write_map(map_path, products, rows)
 
