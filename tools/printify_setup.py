@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Create the shop's products in Printify and save their ids in data/printify.csv.
+
+Run by the "Create Printify products" GitHub workflow (Actions tab), which
+renders the print PNGs first. Needs PRINTIFY_API_TOKEN and PRINTIFY_SHOP_ID.
+
+Usage: python3 tools/printify_setup.py <png-folder> [--dry-run]
+
+For every product in data/products.csv and data/drop-products.csv that has no Printify id yet it:
+  1. picks a garment (blueprint) and a US print provider from Printify's catalog,
+  2. picks the garment color closest to the product's color on the site,
+  3. uploads the print PNG and creates the product (sizes S-2XL, shop price).
+Products are created as drafts in your Printify API store. Open each one in
+Printify to check the placement before taking orders. Safe to re-run: products
+that already have an id are skipped.
+"""
+import base64
+import csv
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+API = os.environ.get("PRINTIFY_API_BASE", "https://api.printify.com/v1")
+SIZES = ["S", "M", "L", "XL", "2XL"]
+SIZE_ALIASES = {"XXL": "2XL", "2X": "2XL"}
+
+# Preferred garments, best first. Matched against Printify catalog titles.
+BLUEPRINTS = {
+    "tee": ["Unisex Jersey Short Sleeve Tee", "Unisex Softstyle T-Shirt", "Unisex Heavy Cotton Tee"],
+    "hoodie": ["Unisex Heavy Blend™ Hooded Sweatshirt", "Unisex Heavy Blend Hooded Sweatshirt", "Hooded Sweatshirt"],
+    "sweatpants": ["Unisex Heavy Blend™ Sweatpants", "Unisex Fleece Joggers", "Sweatpants", "Joggers"],
+    "shorts": ["Unisex Fleece Shorts", "Unisex Sweatshorts", "Fleece Shorts", "Sweatshorts", "Shorts"],
+}
+SKIP_WORDS = ("AOP", "Kids", "Youth", "Toddler", "Women", "Baby", "Infant", "Dog", "Pet")
+PROVIDERS = ["Monster Digital", "SwiftPOD", "Printify Choice", "Sensaria", "Printgeek", "District Photo", "Duplium"]
+
+# Common Printify color names -> hex, used to find the closest garment color.
+COLORS = {
+    "White": "#ffffff", "Natural": "#f3ead8", "Soft Cream": "#f4ecd9", "Cream": "#f5efe0", "Ivory": "#f8f4e6",
+    "Light Pink": "#f7d4dc", "Pink": "#f6bfd0", "Soft Pink": "#f8cfdc", "Pale Pink": "#f6d9e1", "Azalea": "#f5a9c4",
+    "Yellow": "#f8e36a", "Daisy": "#f7dc5a", "Light Yellow": "#fbefa3", "Banana Cream": "#f9eaa0", "Lemon": "#f6ec7a",
+    "Light Blue": "#c6dcef", "Baby Blue": "#b7d2ea", "Carolina Blue": "#86b4dc", "Aqua": "#5fc3d6", "Sky": "#9fd2ec",
+    "Mint": "#bfe8d0", "Mint Green": "#bfe8d0", "Heather Mint": "#b5dcc6", "Lime": "#b9df73", "Kiwi": "#a2c95a",
+    "Lavender": "#cbbde8", "Orchid": "#d6b4e0", "Heather Prism Lilac": "#cdbfe0", "Light Purple": "#c7b6e6",
+    "Sand": "#e8dcc4", "Oatmeal Heather": "#e2d9c8", "Bone": "#ece4d4", "Light Grey": "#d6d6d6", "Heather Gray": "#c5c5c5",
+    "Grey Heather": "#c5c5c5", "Light Steel": "#cfd6dc", "Heather Dust": "#e6dccd", "Sport Gray": "#c3c3c3", "Ash Grey": "#e3e3e3",
+    "Ash": "#e3e3e3", "Sport Grey": "#c3c3c3", "Athletic Heather": "#c9c9c9", "Heather Grey": "#c5c5c5", "Silver": "#cfcfcf",
+}
+
+
+def hex_rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def dist(a, b):
+    return sum((x - y) ** 2 for x, y in zip(hex_rgb(a), hex_rgb(b)))
+
+
+def call(method, path, body=None, retries=4):
+    data = json.dumps(body).encode() if body is not None else None
+    for attempt in range(retries):
+        req = urllib.request.Request(API + path, data=data, method=method)
+        req.add_header("Authorization", f"Bearer {os.environ['PRINTIFY_API_TOKEN']}")
+        req.add_header("User-Agent", "MemeCritterMart-Setup")
+        req.add_header("Content-Type", "application/json;charset=utf-8")
+        try:
+            with urllib.request.urlopen(req, timeout=120) as res:
+                text = res.read().decode()
+                return json.loads(text) if text else {}
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode()[:600]
+            if e.code == 429 or e.code >= 500:
+                time.sleep(2 ** attempt * 3)
+                continue
+            raise SystemExit(f"Printify {method} {path} failed: {e.code} {msg}")
+    raise SystemExit(f"Printify {method} {path} kept failing, try again later")
+
+
+def blueprint_candidates(catalog, kind):
+    """Matching garments, best first: exact preferred titles, then titles containing them."""
+    usable = [b for b in catalog if not any(w.lower() in b["title"].lower() for w in SKIP_WORDS)]
+    out = []
+    for want in BLUEPRINTS[kind]:
+        out += [b for b in usable if b["title"].lower() == want.lower() and b not in out]
+    for want in BLUEPRINTS[kind]:
+        out += [b for b in usable if want.lower() in b["title"].lower() and b not in out]
+    if not out:
+        raise SystemExit(f"No Printify garment found for {kind}")
+    return out
+
+
+def norm_size(s):
+    s = s.strip().upper()
+    return SIZE_ALIASES.get(s, s)
+
+
+def pick_provider_and_variants(blueprint_id, product_color, avoid_white):
+    providers = call("GET", f"/catalog/blueprints/{blueprint_id}/print_providers.json")
+    ranked = sorted(providers, key=lambda p: next((i for i, n in enumerate(PROVIDERS) if n.lower() in p["title"].lower()), 99))
+    best = None
+    for prov in ranked[:6]:
+        variants = call("GET", f"/catalog/blueprints/{blueprint_id}/print_providers/{prov['id']}/variants.json")
+        variants = variants.get("variants", variants)
+        by_color = {}
+        for v in variants:
+            opts = v.get("options", {})
+            size = norm_size(opts.get("size", ""))
+            if size in SIZES:
+                by_color.setdefault(opts.get("color", "Default"), {})[size] = v
+        full = {c: s for c, s in by_color.items() if len(s) == len(SIZES)} or by_color
+        choices = [c for c in full if c in COLORS and not (avoid_white and c == "White")]
+        if not choices:
+            choices = [c for c in full if not (avoid_white and c == "White")] or list(full)
+        color = min(choices, key=lambda c: dist(COLORS.get(c, "#ffffff"), product_color))
+        score = (color in COLORS, len(full[color]), -ranked.index(prov))
+        if best is None or score > best[0]:
+            best = (score, prov, color, full[color])
+        if len(full[color]) == len(SIZES) and color in COLORS:
+            break
+    if best is None:
+        return None
+    _, prov, color, sized = best
+    if color not in COLORS:
+        return None  # only dark garments here; the dark-ink designs wouldn't show
+    return prov, color, [sized[s] for s in SIZES if s in sized]
+
+
+def placement(kind, variant):
+    positions = [p["position"] for p in variant.get("placeholders", [])]
+    if kind in ("tee", "hoodie"):
+        pos = "front" if "front" in positions else positions[0]
+        return pos, {"x": 0.5, "y": 0.42, "scale": 0.9, "angle": 0}
+    leg = [p for p in positions if "left" in p and ("leg" in p or "thigh" in p)]
+    if leg:
+        return leg[0], {"x": 0.5, "y": 0.3, "scale": 0.8, "angle": 0}
+    pos = "front" if "front" in positions else positions[0]
+    return pos, {"x": 0.72, "y": 0.3, "scale": 0.22, "angle": 0}
+
+
+def main():
+    png_dir = Path(sys.argv[1])
+    dry = "--dry-run" in sys.argv
+    shop = os.environ["PRINTIFY_SHOP_ID"].strip()
+
+    products = []
+    for name in ("products.csv", "drop-products.csv"):  # regular catalog + monthly limited drops
+        path = ROOT / "data" / name
+        if path.exists():
+            with open(path, newline="", encoding="utf-8") as f:
+                products += list(csv.DictReader(f))
+    map_path = ROOT / "data" / "printify.csv"
+    rows = {}
+    if map_path.exists():
+        with open(map_path, newline="", encoding="utf-8") as f:
+            rows = {r["id"]: r for r in csv.DictReader(f)}
+
+    # Products to recreate: the old Printify product is deleted only after
+    # its replacement was created, so a failure never leaves a gap.
+    replacing = {}
+    for pid in [x.strip() for x in os.environ.get("REDO_PRODUCTS", "").split(",") if x.strip()]:
+        row = rows.get(pid)
+        if row and row.get("printify_product_id", "").strip():
+            replacing[pid] = row["printify_product_id"].strip()
+            row["printify_product_id"], row["printify_color"] = "", ""
+
+    catalog = call("GET", "/catalog/blueprints.json")
+    summary = []
+    for p in products:
+        row = rows.setdefault(p["id"], {"id": p["id"], "printify_product_id": "", "printify_color": ""})
+        if row["printify_product_id"].strip():
+            summary.append(f"- {p['name']}: already linked ({row['printify_product_id']})")
+            continue
+        choice = None
+        for bp in blueprint_candidates(catalog, p["type"])[:8]:
+            choice = pick_provider_and_variants(bp["id"], p["color"], avoid_white=p["critter"] == "ghost")
+            if choice:
+                break
+        if not choice:
+            raise SystemExit(f"No light-colored {p['type']} found in Printify's catalog for {p['name']}")
+        prov, color, variants = choice
+        pos, spot = placement(p["type"], variants[0])
+        line = f"- {p['name']}: {bp['title']} by {prov['title']}, color {color}, sizes {len(variants)}, print on {pos}"
+        if dry:
+            summary.append(line + " (dry run)")
+            if p["id"] in replacing:
+                row["printify_product_id"] = replacing.pop(p["id"])
+            continue
+        png = png_dir / f"{p['id']}.png"
+        upload = call("POST", "/uploads/images.json",
+                      {"file_name": png.name, "contents": base64.b64encode(png.read_bytes()).decode()})
+        price = round(float(p["price"]) * 100)
+        created = call("POST", f"/shops/{shop}/products.json", {
+            "title": p["name"],
+            "description": p["description"],
+            "blueprint_id": bp["id"],
+            "print_provider_id": prov["id"],
+            "variants": [{"id": v["id"], "price": price, "is_enabled": True} for v in variants],
+            "print_areas": [{
+                "variant_ids": [v["id"] for v in variants],
+                "placeholders": [{"position": pos, "images": [{"id": upload["id"], **spot}]}],
+            }],
+        })
+        row["printify_product_id"] = created["id"]
+        row["printify_color"] = color
+        summary.append(line + f" -> {created['id']}")
+        if p["id"] in replacing:
+            call("DELETE", f"/shops/{shop}/products/{replacing.pop(p['id'])}.json")
+            summary.append(f"  (removed the old {p['name']} from Printify)")
+        # Save after each product so a failure halfway keeps what worked.
+        write_map(map_path, products, rows)
+
+    write_map(map_path, products, rows)
+    report = "\n".join(summary)
+    print(report)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write("### Printify products\n" + report + "\n\nOpen each product in Printify to check the print placement.\n")
+
+
+def write_map(path, products, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["id", "printify_product_id", "printify_color"])
+        w.writeheader()
+        for p in products:
+            r = rows[p["id"]] if p["id"] in rows else {"id": p["id"], "printify_product_id": "", "printify_color": ""}
+            w.writerow({k: r.get(k, "") for k in ("id", "printify_product_id", "printify_color")})
+
+
+if __name__ == "__main__":
+    main()

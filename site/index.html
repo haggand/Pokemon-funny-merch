@@ -252,7 +252,7 @@ footer .fine{opacity:.6;margin-top:24px}
 
 <header><div class="wrap nav">
   <a class="logo" href="#top" id="logo"><span id="logoArt"></span>Meme Critter <b>Mart</b></a>
-  <nav><a href="#drop">🔥 Drop</a><a href="#shop">Shop</a><a href="#vault">Vault</a><a href="#game">Win 10% off</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a></nav>
+  <nav><a href="#drop">🔥 Drop</a><a href="#shop">Shop</a><a href="#vault">Vault</a><a href="#game">Win 10% off</a><a href="#reviews">Why us</a><a href="#faq">FAQ</a></nav>
   <button class="btn small cart-btn" id="openCart" aria-label="Open cart">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
 </div></header>
 
@@ -331,11 +331,11 @@ footer .fine{opacity:.6;margin-top:24px}
 </div></section>
 
 <section id="reviews"><div class="wrap">
-  <div class="sec-head"><div><h2>People are LOL-ing 😂</h2><p>Sample reviews for the demo. Swap in real ones before launch.</p></div></div>
+  <div class="sec-head"><div><h2>Fresh out the critter oven 🍞</h2><p>We just opened! Be one of our first customers and tell us what you think.</p></div></div>
   <div class="reviews">
-    <div class="review"><div class="stars">★★★★★</div><p>"Wore the Headache.exe tee to a Monday meeting. Three coworkers asked where I got it."</p><small>Sample review</small></div>
-    <div class="review"><div class="stars">★★★★★</div><p>"The Do Not Disturb hoodie is SO soft. My roommate now respects my nap schedule."</p><small>Sample review</small></div>
-    <div class="review"><div class="stars">★★★★★</div><p>"Won 10% off on the critter game on my 4th try. Totally worth it. Grumpus is evil."</p><small>Sample review</small></div>
+    <div class="review"><div class="stars">🧵</div><p>Printed just for you. Every piece is made to order, so nothing sits in a warehouse.</p></div>
+    <div class="review"><div class="stars">🔒</div><p>Secure checkout with Stripe. Cards, Apple Pay and Google Pay.</p></div>
+    <div class="review"><div class="stars">📸</div><p>Got your gear? Send us a pic and your review could be the first one up here.</p></div>
   </div>
 </div></section>
 
@@ -961,16 +961,53 @@ function closeCart(){ $("#drawer").classList.remove("open"); if (!$("#modal").cl
 $("#openCart").onclick = openCart; $("#closeCart").onclick = closeCart;
 $("#scrim").onclick = () => { closeCart(); closeModal(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeCart(); closeModal(); } });
-$("#checkout").onclick = () => {
-  const {total} = totals();
-  closeCart();
-  openModal(`<div class="pic" style="--tint:#ffd23f55">${critterSvg("toast").replace("<svg", '<svg width="70%"')}</div>
-    <div class="info"><button class="x" aria-label="Close">✕</button>
-      <h2>Almost there! 🚧</h2>
-      <p>This is a demo store, so checkout isn't live yet. Your order total would be <b>${money(total)}</b>.</p>
-      <p class="meta">Store owner: connect Stripe Checkout or Shopify Buy Button here to take real payments.</p>
-      <button class="btn full" onclick="closeModal()">Keep browsing</button></div>`);
+/* ---------- checkout (Stripe, fulfilled by Printify) ---------- */
+const CHECKOUT_URL = "";
+$("#checkout").onclick = async () => {
+  if (!cart.length) return;
+  const btn = $("#checkout");
+  if (!CHECKOUT_URL){
+    const {total} = totals();
+    closeCart();
+    openModal(`<div class="pic" style="--tint:#ffd23f55">${critterSvg("toast").replace("<svg", '<svg width="70%"')}</div>
+      <div class="info"><button class="x" aria-label="Close">✕</button>
+        <h2>Almost there! 🚧</h2>
+        <p>Checkout opens very soon. Your order total would be <b>${money(total)}</b>. Your cart is saved, so come back in a bit!</p>
+        <button class="btn full" onclick="closeModal()">Keep browsing</button></div>`);
+    return;
+  }
+  btn.disabled = true; btn.textContent = "Opening secure checkout… 🔒";
+  try {
+    const res = await fetch(CHECKOUT_URL + "/checkout", {
+      method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({items: cart, promo: promo === CODE ? CODE : "", returnUrl: location.origin + location.pathname})
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) throw new Error(data.error || "Checkout is taking a nap. Please try again in a minute.");
+    location.href = data.url;
+  } catch (err){
+    toast("😵 " + (err.message || "Couldn't reach checkout. Please try again."));
+    btn.disabled = false; btn.textContent = "Checkout →";
+  }
 };
+window.addEventListener("pageshow", () => { $("#checkout").textContent = "Checkout →"; renderCart(); });
+setTimeout(function orderReturn(){
+  const q = new URLSearchParams(location.search), status = q.get("order");
+  if (!status) return;
+  history.replaceState(null, "", location.pathname + location.hash);
+  if (status === "success"){
+    cart = []; promo = null; saveCart();
+    openModal(`<div class="pic" style="--tint:#86efac66">${critterSvg("blorbo").replace("<svg", '<svg width="70%"')}</div>
+      <div class="info"><button class="x" aria-label="Close">✕</button>
+        <h2>Order placed! 🎉</h2>
+        <p>Thanks for supporting tiny weird critters. A receipt is on its way to your email.</p>
+        <p class="meta">Your gear is printed just for you, usually ships in 2 to 5 business days, and you'll get tracking by email.</p>
+        <button class="btn full" onclick="closeModal()">Back to the shop</button></div>`);
+    confetti();
+  } else if (status === "cancelled"){
+    toast("No worries, your cart is still here 🛒", "Open cart", openCart);
+  }
+});
 
 /* ---------- toast ---------- */
 function toast(text, action, fn){

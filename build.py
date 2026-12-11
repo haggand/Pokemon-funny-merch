@@ -10,12 +10,17 @@ All critters below are original doodles made for this shop.
 import csv
 import html
 import json
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 SITE = ROOT / "site"
 ART = SITE / "assets" / "art"
 INK = "#1f1235"
+
+# Checkout settings (shared by the page and the checkout worker).
+PROMO_CODE, PROMO_PERCENT = "CRITTER10", 10
+FREE_SHIP_CENTS, SHIP_COST_CENTS = 6000, 599
 
 # ---------------------------------------------------------------- critters
 # Each critter is drawn in a box from -50..50 on both axes.
@@ -268,6 +273,64 @@ def load_drops():
     return drops, products
 
 
+def load_printify():
+    """data/printify.csv maps each shop product id to its Printify product (optional)."""
+    path = ROOT / "data" / "printify.csv"
+    if not path.exists():
+        return {}
+    with open(path, newline="", encoding="utf-8") as f:
+        return {r["id"].strip(): r for r in csv.DictReader(f) if r.get("id")}
+
+
+def write_checkout_catalog(products, drops=()):
+    """Prices and Printify ids for the checkout worker (worker/catalog.json).
+
+    The worker charges these prices, never what the browser sends.
+    Keep shipping and promo in sync with the constants in the page's script.
+    """
+    mapping = load_printify()
+    catalog = {
+        "currency": "usd",
+        "shipping": {"freeOverCents": FREE_SHIP_CENTS, "costCents": SHIP_COST_CENTS},
+        "promo": {"code": PROMO_CODE, "percent": PROMO_PERCENT},
+        "products": {
+            p["id"]: {
+                "id": p["id"],
+                "name": p["name"],
+                "description": p["description"],
+                "priceCents": round(p["price"] * 100),
+                "sizes": p["sizes"],
+                "printifyProductId": (mapping.get(p["id"], {}).get("printify_product_id") or "").strip(),
+                "printifyColor": (mapping.get(p["id"], {}).get("printify_color") or "").strip(),
+                **drop_window(p, drops),
+            }
+            for p in products
+        },
+    }
+    out = ROOT / "worker" / "catalog.json"
+    out.write_text(json.dumps(catalog, indent=1), encoding="utf-8")
+    missing = [i for i, p in catalog["products"].items() if not p["printifyProductId"]]
+    if missing:
+        print(f"Note: no Printify product id yet for {len(missing)} products (data/printify.csv)")
+
+
+def drop_window(p, drops):
+    """Limited drop items can only be bought from early access until the drop ends."""
+    d = next((d for d in drops if d["id"] == p.get("drop")), None)
+    if not d:
+        return {}
+    from datetime import datetime, timedelta
+    opens = datetime.fromisoformat(d["starts"]) - timedelta(hours=d["earlyHours"])
+    return {"drop": d["id"], "saleOpens": opens.isoformat(), "saleEnds": d["ends"]}
+
+
+def checkout_url():
+    """Worker address for the Checkout button. Stays off until products are linked to Printify."""
+    url = os.environ.get("CHECKOUT_API_URL", "").rstrip("/")
+    linked = any((r.get("printify_product_id") or "").strip() for r in load_printify().values())
+    return url if linked else ""
+
+
 def main():
     ART.mkdir(parents=True, exist_ok=True)
     drops, drop_products = load_drops()
@@ -292,8 +355,10 @@ def main():
             .replace("/*__DROPS__*/[]", json.dumps(drops, indent=1))
             .replace("/*__SIGNUP__*/{}", json.dumps({"action": settings.get("signup_action", ""),
                                                       "field": settings.get("signup_field", "email")}))
-            .replace("__PRODUCT_COUNT__", str(len(products) - len(drop_products))))
+            .replace("__PRODUCT_COUNT__", str(len(products) - len(drop_products)))
+            .replace("/*__CHECKOUT_URL__*/\"\"", json.dumps(checkout_url())))
     (SITE / "index.html").write_text(page, encoding="utf-8")
+    write_checkout_catalog(products, drops)
     print(f"Built {len(products) - len(drop_products)} products + {len(drop_products)} drop items "
           f"in {len(drops)} drop(s) -> {SITE / 'index.html'}")
 
