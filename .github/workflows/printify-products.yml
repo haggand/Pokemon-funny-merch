@@ -55,7 +55,9 @@ jobs:
       - name: List premium garments (dry run only)
         if: ${{ inputs.dry_run }}
         env:
-          EXPLORE_BLUEPRINTS: ${{ inputs.explore }}
+          EXPLORE_BLUEPRINTS: ${{ !contains(inputs.explore, ';') && !contains(inputs.explore, '|') && inputs.explore || '' }}
+          PRICE_PROBE: ${{ (contains(inputs.explore, ';') || contains(inputs.explore, '|')) && inputs.explore || '' }}
+          PNG_DIR: ${{ runner.temp }}/png
         run: python3 tools/printify_explore.py
       - name: Create products in Printify
         env:

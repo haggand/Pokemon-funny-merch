@@ -23,7 +23,28 @@ for spec in [x for x in os.environ.get("EXPLORE_BLUEPRINTS", "").split(",") if x
         print("  shipping:", str(ship)[:600])
     except SystemExit as e:
         print("  shipping lookup failed", e)
-if os.environ.get("EXPLORE_BLUEPRINTS"):
+# PRICE_PROBE="1908:99:Pigment Light Blue:front_center_chest|left_wrist;..." creates a throwaway draft
+# product to read Printify's real cost for that blank + decoration combo, then deletes it.
+import base64
+from pathlib import Path
+probes = [x for x in os.environ.get("PRICE_PROBE", "").split(";") if x.strip()]
+if probes:
+    shop = os.environ["PRINTIFY_SHOP_ID"].strip()
+    png = next(Path(os.environ.get("PNG_DIR", ".")).glob("*.png"))
+    img = call("POST", "/uploads/images.json", {"file_name": png.name, "contents": base64.b64encode(png.read_bytes()).decode()})
+    for spec in probes:
+        bp, prov, color, positions = spec.split(":")
+        v = call("GET", f"/catalog/blueprints/{bp}/print_providers/{prov}/variants.json")
+        v = [x for x in v.get("variants", v) if x["options"].get("color") == color][:5]
+        made = call("POST", f"/shops/{shop}/products.json", {
+            "title": "cost probe (auto-deleted)", "description": "probe", "blueprint_id": int(bp), "print_provider_id": int(prov),
+            "variants": [{"id": x["id"], "price": 9999, "is_enabled": True} for x in v],
+            "print_areas": [{"variant_ids": [x["id"] for x in v], "placeholders": [
+                {"position": pos, "images": [{"id": img["id"], "x": 0.5, "y": 0.5, "scale": 0.6, "angle": 0}]} for pos in positions.split("|")]}]})
+        costs = [x["cost"] for x in made.get("variants", []) if x.get("is_enabled") and x.get("cost")]
+        print(f"PROBE {spec}: cost ${min(costs) / 100:.2f}-{max(costs) / 100:.2f}" if costs else f"PROBE {spec}: no cost returned")
+        call("DELETE", f"/shops/{shop}/products/{made['id']}.json")
+if os.environ.get("EXPLORE_BLUEPRINTS") or probes:
     sys.exit(0)
 
 catalog = call("GET", "/catalog/blueprints.json")
