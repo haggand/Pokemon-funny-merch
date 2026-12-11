@@ -2,7 +2,8 @@
 <ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
 <path d="M70 50 H230 L250 200 H166 L150 120 L134 200 H50 Z" fill="#fef08a" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
 <path d="M70 50 H230 V72 H70 Z" fill="#000" opacity=".12"/><path d="M144 72 q6 18 0 26 M156 72 q-6 18 0 26" fill="none" stroke="#fff" stroke-width="3"/>
-<g transform="translate(104 128) scale(0.44)">
+<g transform="translate(104 120)"><polygon points="25.0,0.0 19.3,5.2 21.7,12.5 14.1,14.1 12.5,21.7 5.2,19.3 0.0,25.0 -5.2,19.3 -12.5,21.7 -14.1,14.1 -21.7,12.5 -19.3,5.2 -25.0,0.0 -19.3,-5.2 -21.7,-12.5 -14.1,-14.1 -12.5,-21.7 -5.2,-19.3 -0.0,-25.0 5.2,-19.3 12.5,-21.7 14.1,-14.1 21.7,-12.5 19.3,-5.2" fill="#ff5fa2" stroke="#1f1235" stroke-width="3" stroke-linejoin="round"/></g>
+<g transform="translate(104 119) scale(0.36)">
 <circle cx="0" cy="6" r="40" fill="#fde047" stroke="#1f1235" stroke-width="4"/>
 <path d="M-6 -34 q4 -14 12 -2 q2 -12 10 0" fill="none" stroke="#1f1235" stroke-width="3" stroke-linecap="round"/>
 <circle cx="-15" cy="-2" r="11" fill="#fff" stroke="#1f1235" stroke-width="3"/><circle cx="15" cy="-2" r="11" fill="#fff" stroke="#1f1235" stroke-width="3"/>
@@ -11,5 +12,9 @@
 <path d="M-20 22 h40" stroke="#1f1235" stroke-width="2"/>
 <text x="34" y="-26" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="#ec4899">?</text>
 <text x="-48" y="-22" font-family="Arial Black,Arial" font-weight="900" font-size="16" fill="#3b82f6">?</text></g>
-<text x="104" y="184" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="13" fill="#1f1235">???</text>
+<path d="M126 91 Q126 96 131 96 Q126 96 126 101 Q126 96 121 96 Q126 96 126 91 Z" fill="#fff" stroke="#1f1235" stroke-width="2" stroke-linejoin="round"/><g transform="translate(196 148) rotate(-10)">
+<path d="M-24.0 -6.049999999999999 H-43.0 l7 13.049999999999999 l-7 13.049999999999999 H-24.0 Z M24.0 -6.049999999999999 H43.0 l-7 13.049999999999999 l7 13.049999999999999 H24.0 Z" fill="#5b21b6" stroke="#1f1235" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="-30.0" y="-13.049999999999999" width="60" height="26.1" rx="3" fill="#1f1235"/>
+<text text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="#ffd23f"><tspan x="0" y="5.0">???</tspan></text>
+</g>
 </svg>

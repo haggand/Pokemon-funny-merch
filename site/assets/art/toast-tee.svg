@@ -2,7 +2,9 @@
 <ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
 <path d="M95 42 L122 30 Q150 52 178 30 L205 42 L262 84 L236 122 L212 106 L212 272 L88 272 L88 106 L64 122 L38 84 Z" fill="#fff3b0" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
 <path d="M122 30 Q150 52 178 30" fill="none" stroke="#1f1235" stroke-width="5" opacity=".35"/>
-<g transform="translate(150 140) scale(0.7)">
+<g transform="translate(150 124)"><polygon points="44.0,0.0 34.3,7.8 39.6,19.1 27.5,21.9 27.4,34.4 15.3,31.7 9.8,42.9 0.0,35.2 -9.8,42.9 -15.3,31.7 -27.4,34.4 -27.5,21.9 -39.6,19.1 -34.3,7.8 -44.0,0.0 -34.3,-7.8 -39.6,-19.1 -27.5,-21.9 -27.4,-34.4 -15.3,-31.7 -9.8,-42.9 -0.0,-35.2 9.8,-42.9 15.3,-31.7 27.4,-34.4 27.5,-21.9 39.6,-19.1 34.3,-7.8" fill="#3ec5ff" stroke="#1f1235" stroke-width="3" stroke-linejoin="round"/></g>
+<path d="M104 79 Q104 86 111 86 Q104 86 104 93 Q104 86 97 86 Q104 86 104 79 Z" fill="#fff" stroke="#1f1235" stroke-width="2" stroke-linejoin="round"/><path d="M194 89 Q194 94 199 94 Q194 94 194 99 Q194 94 189 94 Q194 94 194 89 Z" fill="#ffd23f" stroke="#1f1235" stroke-width="2" stroke-linejoin="round"/><path d="M190 148 Q190 154 196 154 Q190 154 190 160 Q190 154 184 154 Q190 154 190 148 Z" fill="#fff" stroke="#1f1235" stroke-width="2" stroke-linejoin="round"/>
+<g transform="translate(150 121) scale(0.62)">
 <path d="M-34 46 V-10 q-12 -4 -12 -18 q0 -22 46 -22 q46 0 46 22 q0 14 -12 18 V46 Z" fill="#b45309" stroke="#1f1235" stroke-width="4" stroke-linejoin="round"/>
 <path d="M-26 40 V-14 q-10 -2 -10 -12 q0 -16 36 -16 q36 0 36 16 q0 10 -10 12 V40 Z" fill="#fcd34d"/>
 <circle cx="-12" cy="2" r="9" fill="#fff" stroke="#1f1235" stroke-width="3"/><circle cx="12" cy="2" r="9" fill="#fff" stroke="#1f1235" stroke-width="3"/>
@@ -11,5 +13,10 @@
 <ellipse cx="0" cy="22" rx="7" ry="9" fill="#1f1235"/>
 <path d="M40 -40 l-10 18 h10 l-12 22" fill="none" stroke="#facc15" stroke-width="5" stroke-linejoin="round"/>
 <path d="M-44 -30 l-6 10 h6 l-7 12" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round"/></g>
-<text x="150" y="222" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="9.2" fill="#1f1235">SHOCKED &amp; TOASTED</text>
+<g transform="translate(150 192) rotate(-4)">
+<path d="M-44.0 -13.64 H-63.0 l7 20.64 l-7 20.64 H-44.0 Z M44.0 -13.64 H63.0 l-7 20.64 l7 20.64 H44.0 Z" fill="#5b21b6" stroke="#1f1235" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="-50.0" y="-20.64" width="100" height="41.3" rx="3" fill="#1f1235"/>
+<text text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="13.6" fill="#ffd23f"><tspan x="0" y="-2.9">SHOCKED</tspan><tspan x="0" y="12.7">&amp; TOASTED</tspan></text>
+</g>
+<text x="150" y="228" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="7" letter-spacing="2" fill="#1f1235" opacity=".6">EST. 2026</text>
 </svg>

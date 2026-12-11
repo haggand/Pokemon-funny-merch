@@ -9,6 +9,7 @@ All critters below are original doodles made for this shop.
 """
 import csv
 import html
+import math
 import json
 from pathlib import Path
 
@@ -130,19 +131,92 @@ def critter_svg(key, size=120):
             f'{CRITTERS[key]["svg"]}</svg>')
 
 
+# Bold accent that pops against each critter (used for the burst behind it).
+ACCENT = {"blorbo": "#ffd23f", "toast": "#3ec5ff", "duck": "#ff5fa2",
+          "rock": "#ff8a3d", "fish": "#8b5cf6", "ghost": "#ff5fa2"}
+
+
+def fit(text, width, cap):
+    """Font size so `text` in Arial Black (~0.72em per glyph) fits `width`."""
+    return round(min(cap, width / (0.72 * max(len(text), 1))), 1)
+
+
+def burst(r, color, points=14):
+    pts = []
+    for i in range(points * 2):
+        rad = r if i % 2 == 0 else r * 0.8
+        a = math.pi * i / points
+        pts.append(f"{rad * math.cos(a):.1f},{rad * math.sin(a):.1f}")
+    return f'<polygon points="{" ".join(pts)}" fill="{color}" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>'
+
+
+def sparkle(x, y, r=7, fill="#fff"):
+    return (f'<path d="M{x} {y - r} Q{x} {y} {x + r} {y} Q{x} {y} {x} {y + r} Q{x} {y} {x - r} {y} Q{x} {y} {x} {y - r} Z" '
+            f'fill="{fill}" stroke="{INK}" stroke-width="2" stroke-linejoin="round"/>')
+
+
+def split_lines(text, max_one_line=11):
+    """Break a long slogan into two balanced lines."""
+    words = text.split()
+    if len(text) <= max_one_line or len(words) < 2:
+        return [text]
+    best = min(range(1, len(words)), key=lambda i: abs(len(" ".join(words[:i])) - len(" ".join(words[i:]))))
+    return [" ".join(words[:best]), " ".join(words[best:])]
+
+
+def ribbon(cx, cy, w, text, tilt=-4, cap=16, max_one_line=11):
+    """Ink banner with folded tails and a yellow slogan (one or two lines)."""
+    lines = split_lines(text, max_one_line)
+    size = fit(max(lines, key=len), w - 12, cap)
+    h = size * 1.15 * len(lines) + 10
+    hw, hh, t = w / 2, h / 2, 13
+    first = -size * 1.15 * (len(lines) - 1) / 2 + size * 0.36
+    spans = "".join(f'<tspan x="0" y="{first + i * size * 1.15:.1f}">{html.escape(l)}</tspan>' for i, l in enumerate(lines))
+    return f"""<g transform="translate({cx} {cy}) rotate({tilt})">
+<path d="M{-hw + 6} {-hh + 7} H{-hw - t} l7 {hh} l-7 {hh} H{-hw + 6} Z M{hw - 6} {-hh + 7} H{hw + t} l-7 {hh} l7 {hh} H{hw - 6} Z" fill="#5b21b6" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="{-hw}" y="{-hh}" width="{w}" height="{h:.1f}" rx="3" fill="{INK}"/>
+<text text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="{size}" fill="#ffd23f">{spans}</text>
+</g>"""
+
+
+def chest_print(p, cx, cy, scale, ribbon_y, ribbon_w):
+    accent = ACCENT[p["critterKey"]]
+    return f"""<g transform="translate({cx} {cy})">{burst(44, accent)}</g>
+{sparkle(cx - 46, cy - 38)}{sparkle(cx + 44, cy - 30, 5, "#ffd23f")}{sparkle(cx + 40, cy + 30, 6)}
+<g transform="translate({cx} {cy - 3}) scale({scale})">{CRITTERS[p['critterKey']]['svg']}</g>
+{ribbon(cx, ribbon_y, ribbon_w, p['slogan'])}
+<text x="{cx}" y="{ribbon_y + 36}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="7" letter-spacing="2" fill="{INK}" opacity=".6">EST. 2026</text>"""
+
+
+def leg_print(p, cx, cy, scale):
+    accent = ACCENT[p["critterKey"]]
+    return f"""<g transform="translate({cx} {cy})">{burst(25, accent, 12)}</g>
+<g transform="translate({cx} {cy - 1}) scale({scale})">{CRITTERS[p['critterKey']]['svg']}</g>
+{sparkle(cx + 22, cy - 24, 5)}"""
+
+
 def product_svg(p):
     g = GARMENTS[p["type"]]
-    x, y, s = g["print"]
-    tx = g.get("text_x", 150)
-    # Arial Black glyphs are ~0.72em wide: shrink long slogans so they fit the print area.
-    size = round(min(g.get("text_size", 20), g["text_w"] / (0.72 * len(p["slogan"]))), 1)
+    kind = p["type"]
     slogan = html.escape(p["slogan"])
+    accent = ACCENT[p["critterKey"]]
+    if kind == "tee":
+        art = chest_print(p, 150, 124, 0.62, 192, 100)
+    elif kind == "hoodie":
+        art = chest_print(p, 150, 126, 0.56, 186, 104)
+    elif kind == "sweatpants":
+        size = fit(p["slogan"], 140, 26)
+        art = leg_print(p, 112, 96, 0.36) + f"""
+<text transform="translate(194 170) rotate(-92)" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="{size}"
+ fill="{accent}" stroke="{INK}" stroke-width="5" stroke-linejoin="round" paint-order="stroke">{slogan}</text>
+{sparkle(186, 92, 5, "#ffd23f")}"""
+    else:  # shorts
+        art = leg_print(p, 104, 120, 0.36) + ribbon(196, 148, 60, p['slogan'], tilt=-10, cap=14, max_one_line=6)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="{html.escape(p['name'])}">
 <ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
 <path d="{g['shape']}" fill="{p['color']}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
 {g['extra']}
-<g transform="translate({x} {y}) scale({s})">{CRITTERS[p['critterKey']]['svg']}</g>
-<text x="{tx}" y="{g['text_y']}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="{size}" fill="{INK}">{slogan}</text>
+{art}
 </svg>"""
 
 
