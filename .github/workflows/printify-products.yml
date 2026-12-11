@@ -66,4 +66,5 @@ jobs:
           git add data/printify.csv
           git commit -m "Link products to Printify"
           git push
-          gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"
+          # Only main deploys the live site; on a branch the ids ride along in its pull request.
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then gh workflow run pages.yml --ref main; fi

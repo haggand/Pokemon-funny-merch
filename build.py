@@ -184,7 +184,7 @@ def leg_design(p, vertical):
 
 
 def design(p):
-    if p["type"] in ("tee", "hoodie"):
+    if p["type"] in ("tee", "hoodie") or p.get("embroidered"):
         return chest_design(p)
     return leg_design(p, vertical=p["type"] == "sweatpants")
 
@@ -194,13 +194,28 @@ PLACEMENT = {"tee": (150, 74, 0.56), "hoodie": (150, 82, 0.52),
              "sweatpants": (112, 62, 0.52), "shorts": (104, 84, 0.52)}
 
 
+# Embroidered drop pieces: a smaller (~4.5 in) chest/hip stitch-out instead of a 12 in print.
+EMBROIDERY_PLACEMENT = {"tee": (150, 70, 0.3), "hoodie": (150, 78, 0.3),
+                        "sweatpants": (112, 62, 0.22), "shorts": (104, 84, 0.22)}
+
+
+def wash_layer(g):
+    """Mottled vintage/stone-wash fade over the garment (mock-up only)."""
+    return f"""<defs><clipPath id="gc"><path d="{g['shape']}"/></clipPath>
+<filter id="wash" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.022 0.05" numOctaves="3" seed="11"/>
+<feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.4 0 0 0 -1.15"/></filter></defs>
+<rect x="0" y="0" width="300" height="300" filter="url(#wash)" clip-path="url(#gc)" opacity=".4"/>"""
+
+
 def product_svg(p):
     g = GARMENTS[p["type"]]
     art, (w, _) = design(p)
-    cx, y, s = PLACEMENT[p["type"]]
+    cx, y, s = (EMBROIDERY_PLACEMENT if p.get("embroidered") else PLACEMENT)[p["type"]]
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="{html.escape(p['name'])}">
 <ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
 <path d="{g['shape']}" fill="{p['color']}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
+{wash_layer(g) if p.get("washed") else ""}
+<path d="{g['shape']}" fill="none" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
 {g['extra']}
 <g transform="translate({cx - w * s / 2:.1f} {y}) scale({s})">{art}</g>
 </svg>"""
@@ -210,6 +225,8 @@ def print_file_svg(p):
     """Print-ready artwork: transparent background, 12in wide (chest) or 4in wide (leg)."""
     art, (w, h) = design(p)
     inches = 12 if p["type"] in ("tee", "hoodie") else 4
+    if p.get("embroidered"):
+        inches = 4  # embroidery stitch area; 4 in at 300 DPI = 1200 px
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
             f'width="{inches}in" height="{inches * h / w:.2f}in">{art}</svg>')
 
@@ -268,6 +285,9 @@ def load_drops():
             "critter": CRITTERS[r["critter"]]["name"], "critterKey": r["critter"],
             "color": r["color"], "slogan": r["slogan"], "price": float(r["price"]),
             "compareAt": None, "badge": "Limited", "description": r["description"],
+            "finish": r.get("finish", ""),
+            "embroidered": "embroider" in r.get("finish", "").lower(),
+            "washed": any(w in r.get("finish", "").lower() for w in ("wash", "pigment", "garment-dyed")),
             "image": f"assets/art/{r['id']}.svg", "sizes": ["S", "M", "L", "XL", "2XL"],
         })
     return drops, products

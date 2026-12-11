@@ -667,12 +667,15 @@ const PRODUCTS = [
   "typeLabel": "T-Shirt",
   "critter": "Blorbo",
   "critterKey": "blorbo",
-  "color": "#e0e7ff",
+  "color": "#b8a7c8",
   "slogan": "NEW YEAR SAME NAP",
-  "price": 31.0,
+  "price": 38.0,
   "compareAt": null,
   "badge": "Limited",
-  "description": "Blorbo's only resolution: more naps. Limited January drop, printed on demand, never coming back.",
+  "description": "Blorbo's only resolution: more naps. Embroidered on a heavy stone-washed AS Colour tee that feels broken-in from day one. January only, never coming back.",
+  "finish": "Stone-wash tee \u00b7 embroidered",
+  "embroidered": true,
+  "washed": true,
   "image": "assets/art/jan27-nap-tee.svg",
   "sizes": [
    "S",
@@ -690,12 +693,15 @@ const PRODUCTS = [
   "typeLabel": "Hoodie",
   "critter": "Blorbo",
   "critterKey": "blorbo",
-  "color": "#c7d2fe",
+  "color": "#a9c4d8",
   "slogan": "NEW YEAR SAME NAP",
-  "price": 58.0,
+  "price": 68.0,
   "compareAt": null,
   "badge": "Limited",
-  "description": "Hibernation mode, activated. Midweight fleece with a snack-sized pocket. January only.",
+  "description": "Hibernation mode, activated. Embroidered on a pigment-dyed Independent Trading hoodie with that soft, faded vintage look. January only.",
+  "finish": "Vintage-wash hoodie \u00b7 embroidered",
+  "embroidered": true,
+  "washed": true,
   "image": "assets/art/jan27-nap-hoodie.svg",
   "sizes": [
    "S",
@@ -713,12 +719,15 @@ const PRODUCTS = [
   "typeLabel": "T-Shirt",
   "critter": "Grumpus",
   "critterKey": "rock",
-  "color": "#f5f5f4",
+  "color": "#c9c5bc",
   "slogan": "MY GOALS: NAH",
-  "price": 31.0,
+  "price": 38.0,
   "compareAt": null,
   "badge": "Limited",
-  "description": "Grumpus was asked about his New Year goals. This is his full answer. Limited January drop.",
+  "description": "Grumpus was asked about his New Year goals. This is his full answer. Embroidered on a heavy stone-washed tee. Limited January drop.",
+  "finish": "Stone-wash tee \u00b7 embroidered",
+  "embroidered": true,
+  "washed": true,
   "image": "assets/art/jan27-nah-tee.svg",
   "sizes": [
    "S",
@@ -736,12 +745,15 @@ const PRODUCTS = [
   "typeLabel": "Sweatpants",
   "critter": "Grumpus",
   "critterKey": "rock",
-  "color": "#e7e5e4",
+  "color": "#d8b4ae",
   "slogan": "MY GOALS: NAH",
-  "price": 52.0,
+  "price": 62.0,
   "compareAt": null,
   "badge": "Limited",
-  "description": "Zero goals, maximum comfort. Fleece-lined joggers, available for January only.",
+  "description": "Zero goals, maximum comfort. Heavyweight fleece sweatpants with an embroidered Grumpus on the hip. January only.",
+  "finish": "Fleece sweats \u00b7 embroidered",
+  "embroidered": true,
+  "washed": false,
   "image": "assets/art/jan27-nah-sweats.svg",
   "sizes": [
    "S",
@@ -759,12 +771,15 @@ const PRODUCTS = [
   "typeLabel": "Hoodie",
   "critter": "Derp Duck",
   "critterKey": "duck",
-  "color": "#bae6fd",
+  "color": "#e8b7c4",
   "slogan": "WHAT YEAR IS IT?",
-  "price": 58.0,
+  "price": 68.0,
   "compareAt": null,
   "badge": "Limited",
-  "description": "Derp Duck slept through New Year's Eve and is still catching up. Limited January drop.",
+  "description": "Derp Duck slept through New Year's Eve and is still catching up. Embroidered on a pigment-dyed vintage-wash hoodie. Limited January drop.",
+  "finish": "Vintage-wash hoodie \u00b7 embroidered",
+  "embroidered": true,
+  "washed": true,
   "image": "assets/art/jan27-year-hoodie.svg",
   "sizes": [
    "S",
@@ -780,7 +795,7 @@ const DROPS = [
  {
   "id": "2027-01",
   "name": "New Year, Same Nap",
-  "tagline": "Resolutions are a scam. Three cozy designs, 31 days only, then they're gone forever.",
+  "tagline": "Resolutions are a scam. Three embroidered critters on vintage-wash and stone-wash blanks, 31 days only, then gone forever.",
   "starts": "2027-01-01T00:00:00-05:00",
   "ends": "2027-02-01T00:00:00-05:00",
   "earlyHours": 24.0,
@@ -858,7 +873,7 @@ function cardHtml(p){
         ${st.soldOut ? "" : `<span class="quick">👀 Quick look</span>`}
       </div>
       <div class="body">
-        <div class="meta">${p.typeLabel} · starring ${p.critter}</div>
+        <div class="meta">${p.finish || p.typeLabel} · starring ${p.critter}</div>
         <h3>${p.name}</h3>
         <div class="price">${priceHtml(p)}</div>
         ${st.soldOut ? "" : `<div class="sizes">${sizeHtml(p)}</div>`}
@@ -885,7 +900,7 @@ function quickView(id){
     <div class="pic" style="--tint:${tint(p.color)}"><img src="${p.image}" alt="${p.name}" style="width:100%"></div>
     <div class="info">
       <button class="x" aria-label="Close">✕</button>
-      <div class="meta">${p.typeLabel} · starring ${p.critter}</div>
+      <div class="meta">${p.finish || p.typeLabel} · starring ${p.critter}</div>
       <h2>${p.name}</h2>
       <div class="price">${priceHtml(p)}</div>
       <p>${p.description}</p>

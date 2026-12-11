@@ -467,7 +467,7 @@ function cardHtml(p){
         ${st.soldOut ? "" : `<span class="quick">👀 Quick look</span>`}
       </div>
       <div class="body">
-        <div class="meta">${p.typeLabel} · starring ${p.critter}</div>
+        <div class="meta">${p.finish || p.typeLabel} · starring ${p.critter}</div>
         <h3>${p.name}</h3>
         <div class="price">${priceHtml(p)}</div>
         ${st.soldOut ? "" : `<div class="sizes">${sizeHtml(p)}</div>`}
@@ -494,7 +494,7 @@ function quickView(id){
     <div class="pic" style="--tint:${tint(p.color)}"><img src="${p.image}" alt="${p.name}" style="width:100%"></div>
     <div class="info">
       <button class="x" aria-label="Close">✕</button>
-      <div class="meta">${p.typeLabel} · starring ${p.critter}</div>
+      <div class="meta">${p.finish || p.typeLabel} · starring ${p.critter}</div>
       <h2>${p.name}</h2>
       <div class="price">${priceHtml(p)}</div>
       <p>${p.description}</p>
