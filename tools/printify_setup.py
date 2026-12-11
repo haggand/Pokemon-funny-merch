@@ -204,10 +204,14 @@ def main():
         if (p.get("blank_id") or "").strip():
             bp, prov, color, variants, wanted = pinned_choice(p)
             bp["title"] = next((b["title"] for b in catalog if b["id"] == bp["id"]), bp["title"])
-            # First position gets <id>.png; a back position gets <id>-back.png, high on the back.
-            areas = [(pos, "-back" if "back" in pos else "",
+            # First position gets <id>.png; others <id>-back.png / -sleeve-l.png / -sleeve-r.png.
+            def suffix(i, pos):
+                if i == 0:
+                    return ""
+                return "-back" if "back" in pos else "-sleeve-l" if "left_sleeve" in pos else "-sleeve-r" if "right_sleeve" in pos else "-" + pos
+            areas = [(pos, suffix(i, pos),
                       {"x": 0.5, "y": 0.3, "scale": 0.9, "angle": 0} if "back" in pos else {"x": 0.5, "y": 0.5, "scale": 1, "angle": 0})
-                     for pos in wanted]
+                     for i, pos in enumerate(wanted)]
             pos = " + ".join(wanted)
         else:
             choice = None

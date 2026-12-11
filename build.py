@@ -202,13 +202,20 @@ def back_design(p):
     return "\n".join(out), (200, round(y + 6))
 
 
+def sleeve_design(text):
+    """Embroidered sleeve line running down the arm, in a 105 x 180 box (3.5 x 6 in)."""
+    size = fit(text, 170, 30)
+    return (f'<text transform="translate({52.5 - size * 0.36:.1f} 90) rotate(90)" text-anchor="middle" {FONT} '
+            f'font-size="{size}" letter-spacing="1" fill="{INK}">{html.escape(text)}</text>'), (105, 180)
+
+
 def recolor(art, p):
     """Swap the outline/text ink, e.g. cream thread and print on a black garment."""
     return art.replace(INK, p["ink"]) if p.get("ink") else art
 
 
 def design(p):
-    if p.get("back"):
+    if p.get("back") or p.get("sleeves"):
         return badge_design(p)
     if p["type"] in ("tee", "hoodie") or p.get("embroidered"):
         return chest_design(p)
@@ -244,12 +251,19 @@ def product_svg(p, side="front"):
         art, (w, _) = back_design(p)
         cx, y, s = 150, 84, 0.62
         g = {**g, "extra": f'<path d="M110 50 Q150 70 190 50" fill="none" stroke="{INK}" stroke-width="5" opacity=".35"/>'}
-    elif p.get("back"):
-        art, (w, _) = design(p)
+    elif p.get("back") or p.get("sleeves"):
+        art, (w, _) = badge_design(p)
         cx, y, s = 184, 92, 0.36  # left chest (wearer's left = viewer's right)
     else:
         art, (w, _) = design(p)
         cx, y, s = (EMBROIDERY_PLACEMENT if p.get("embroidered") else PLACEMENT)[p["type"]]
+    art_sleeves = ""
+    if p.get("sleeves") and side == "front":
+        sl = recolor(sleeve_design(p["slogan"])[0], p)
+        sr = recolor(sleeve_design(p["backNote"])[0], p)
+        # viewer's right = wearer's left sleeve carries the slogan
+        art_sleeves = (f'<g transform="translate(205 128) rotate(-3) scale(0.6)">{sl}</g>'
+                       f'<g transform="translate(32 128) rotate(3) scale(0.6)">{sr}</g>')
     art = recolor(art, p)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="{html.escape(p['name'])}">
 <ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
@@ -258,6 +272,7 @@ def product_svg(p, side="front"):
 <path d="{g['shape']}" fill="none" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
 {g['extra']}
 <g transform="translate({cx - w * s / 2:.1f} {y}) scale({s})">{art}</g>
+{art_sleeves}
 </svg>"""
 
 
@@ -333,6 +348,7 @@ def load_drops():
             "compareAt": None, "badge": "Limited", "description": r["description"],
             "finish": r.get("finish", ""),
             "back": (r.get("back") or "").strip().lower() in ("yes", "true", "1"),
+            "sleeves": (r.get("sleeves") or "").strip().lower() in ("yes", "true", "1"),
             "backNote": (r.get("back_note") or "").strip(),
             "ink": (r.get("ink") or "").strip(),
             "imageBack": f"assets/art/{r['id']}-back.svg" if (r.get("back") or "").strip().lower() in ("yes", "true", "1") else None,
@@ -413,6 +429,12 @@ def main():
         folder = prints / "drops" / p["drop"] if p.get("drop") else prints
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f"{p['id']}.svg").write_text(print_file_svg(p), encoding="utf-8")
+        if p.get("sleeves"):
+            for suffix, text in (("-sleeve-l", p["slogan"]), ("-sleeve-r", p["backNote"])):
+                art, (w, h) = sleeve_design(text)
+                (folder / f"{p['id']}{suffix}.svg").write_text(
+                    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="3.5in" height="6in">{recolor(art, p)}</svg>',
+                    encoding="utf-8")
         if p.get("back"):
             (ART / f"{p['id']}-back.svg").write_text(product_svg(p, "back"), encoding="utf-8")
             (folder / f"{p['id']}-back.svg").write_text(print_file_svg(p, "back"), encoding="utf-8")
