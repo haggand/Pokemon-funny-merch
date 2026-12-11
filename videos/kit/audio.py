@@ -280,14 +280,15 @@ VOICE_MODEL = os.environ.get('PIPER_VOICE', os.path.join(os.path.dirname(os.path
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.voicecache')
 
 
-def say(text, pitch=1.2, length_scale=1.0):
+def say(text, pitch=1.2, length_scale=1.0, model=None):
     """Speak a line with Piper, then pitch it up/down for a critter voice.
     Returns mono float array at SR."""
     os.makedirs(CACHE, exist_ok=True)
-    key = hashlib.md5(f'{text}|{length_scale}'.encode()).hexdigest()[:12]
+    model = model or VOICE_MODEL
+    key = hashlib.md5(f'{text}|{length_scale}|{os.path.basename(model)}'.encode()).hexdigest()[:12]
     wav = f'{CACHE}/{key}.wav'
     if not os.path.exists(wav):
-        subprocess.run(['python3', '-m', 'piper', '-m', VOICE_MODEL, '-f', wav,
+        subprocess.run(['python3', '-m', 'piper', '-m', model, '-f', wav,
                         '--length-scale', str(length_scale), '--sentence-silence', '0'],
                        input=text.encode(), check=True, capture_output=True)
     with wave.open(wav) as w:
