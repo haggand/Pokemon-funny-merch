@@ -280,6 +280,13 @@ def write_checkout_catalog(products):
         print(f"Note: no Printify product id yet for {len(missing)} products (data/printify.csv)")
 
 
+def checkout_url():
+    """Worker address for the Checkout button. Stays off until products are linked to Printify."""
+    url = os.environ.get("CHECKOUT_API_URL", "").rstrip("/")
+    linked = any((r.get("printify_product_id") or "").strip() for r in load_printify().values())
+    return url if linked else ""
+
+
 def main():
     ART.mkdir(parents=True, exist_ok=True)
     products = load_products()
@@ -298,7 +305,7 @@ def main():
             .replace("/*__PRODUCTS__*/[]", json.dumps(products, indent=1))
             .replace("/*__CRITTERS__*/{}", json.dumps(critters))
             .replace("__PRODUCT_COUNT__", str(len(products)))
-            .replace("/*__CHECKOUT_URL__*/\"\"", json.dumps(os.environ.get("CHECKOUT_API_URL", "").rstrip("/"))))
+            .replace("/*__CHECKOUT_URL__*/\"\"", json.dumps(checkout_url())))
     (SITE / "index.html").write_text(page, encoding="utf-8")
     write_checkout_catalog(products)
     print(f"Built {len(products)} products -> {SITE / 'index.html'}")
