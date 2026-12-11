@@ -120,10 +120,10 @@ def pick_provider_and_variants(blueprint_id, product_color, avoid_white):
         if not choices:
             choices = [c for c in full if not (avoid_white and c == "White")] or list(full)
         color = min(choices, key=lambda c: dist(COLORS.get(c, "#ffffff"), product_color))
-        score = (color in COLORS, len(full[color]), -ranked.index(prov))
+        score = (color in COLORS, len(full[color]), -dist(COLORS.get(color, "#ffffff"), product_color), -ranked.index(prov))
         if best is None or score > best[0]:
             best = (score, prov, color, full[color])
-        if len(full[color]) == len(SIZES) and color in COLORS:
+        if len(full[color]) == len(SIZES) and color in COLORS and dist(COLORS[color], product_color) < 1500:
             break
     if best is None:
         return None
