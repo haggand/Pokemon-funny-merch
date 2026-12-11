@@ -145,6 +145,37 @@ def placement(kind, variant):
     return pos, {"x": 0.72, "y": 0.3, "scale": 0.22, "angle": 0}
 
 
+def png_size(path):
+    """Width and height from a PNG header."""
+    head = Path(path).read_bytes()[16:24]
+    return int.from_bytes(head[:4], "big"), int.from_bytes(head[4:], "big")
+
+
+def pinned_choice(p):
+    """A product row can pin its exact blank: blank_id, provider_id, garment_color, position
+    (used by premium drops, e.g. stone-wash tees with embroidery)."""
+    bp_id, prov_id = int(p["blank_id"]), int(p["provider_id"])
+    provs = call("GET", f"/catalog/blueprints/{bp_id}/print_providers.json")
+    prov = next((x for x in provs if x["id"] == prov_id), None)
+    if not prov:
+        raise SystemExit(f"{p['name']}: provider {prov_id} doesn't make blank {bp_id}")
+    variants = call("GET", f"/catalog/blueprints/{bp_id}/print_providers/{prov_id}/variants.json")
+    variants = variants.get("variants", variants)
+    want = p["garment_color"].strip().lower()
+    sized = {norm_size(v["options"].get("size", "")): v for v in variants
+             if v.get("options", {}).get("color", "").lower() == want}
+    picked = [sized[s] for s in SIZES if s in sized]
+    if not picked:
+        colors = sorted({v.get("options", {}).get("color", "") for v in variants})
+        raise SystemExit(f"{p['name']}: color {p['garment_color']} not found. Options: {colors}")
+    positions = {ph["position"] for ph in picked[0].get("placeholders", [])}
+    wanted = [x.strip() for x in p["position"].split("|") if x.strip()]  # e.g. left_chest_embroidery|back_dtf
+    for pos in wanted:
+        if pos not in positions:
+            raise SystemExit(f"{p['name']}: position {pos} not offered. Options: {sorted(positions)}")
+    return {"id": bp_id, "title": f"blank {bp_id}"}, prov, picked[0]["options"]["color"], picked, wanted
+
+
 def main():
     png_dir = Path(sys.argv[1])
     dry = "--dry-run" in sys.argv
@@ -178,24 +209,47 @@ def main():
         if row["printify_product_id"].strip():
             summary.append(f"- {p['name']}: already linked ({row['printify_product_id']})")
             continue
-        choice = None
-        for bp in blueprint_candidates(catalog, p["type"])[:8]:
-            choice = pick_provider_and_variants(bp["id"], p["color"], avoid_white=p["critter"] == "ghost")
-            if choice:
-                break
-        if not choice:
-            raise SystemExit(f"No light-colored {p['type']} found in Printify's catalog for {p['name']}")
-        prov, color, variants = choice
-        pos, spot = placement(p["type"], variants[0])
+        if (p.get("blank_id") or "").strip():
+            bp, prov, color, variants, wanted = pinned_choice(p)
+            bp["title"] = next((b["title"] for b in catalog if b["id"] == bp["id"]), bp["title"])
+            # First position gets <id>.png; others <id>-back.png / -sleeve-l.png / -sleeve-r.png / -wrist.png.
+            def suffix(i, pos):
+                if i == 0:
+                    return ""
+                return "-back" if "back" in pos else "-sleeve-l" if "left_sleeve" in pos else "-sleeve-r" if "right_sleeve" in pos else "-wrist" if "wrist" in pos else "-" + pos
+            areas = [(pos, suffix(i, pos),
+                      {"x": 0.5, "y": 0.3, "scale": 0.9, "angle": 0} if "back" in pos else {"x": 0.5, "y": 0.5, "scale": 1, "angle": 0})
+                     for i, pos in enumerate(wanted)]
+            pos = " + ".join(wanted)
+        else:
+            choice = None
+            for bp in blueprint_candidates(catalog, p["type"])[:8]:
+                choice = pick_provider_and_variants(bp["id"], p["color"], avoid_white=p["critter"] == "ghost")
+                if choice:
+                    break
+            if not choice:
+                raise SystemExit(f"No light-colored {p['type']} found in Printify's catalog for {p['name']}")
+            prov, color, variants = choice
+            pos, spot = placement(p["type"], variants[0])
+            areas = [(pos, "", spot)]
         line = f"- {p['name']}: {bp['title']} by {prov['title']}, color {color}, sizes {len(variants)}, print on {pos}"
         if dry:
             summary.append(line + " (dry run)")
             if p["id"] in replacing:
                 row["printify_product_id"] = replacing.pop(p["id"])
             continue
-        png = png_dir / f"{p['id']}.png"
-        upload = call("POST", "/uploads/images.json",
-                      {"file_name": png.name, "contents": base64.b64encode(png.read_bytes()).decode()})
+        placeholders = []
+        boxes = {ph["position"]: (ph.get("width"), ph.get("height")) for ph in variants[0].get("placeholders", [])}
+        for area, suffix, where in areas:
+            png = png_dir / f"{p['id']}{suffix}.png"
+            # Printify's scale is relative to the area's width: shrink tall art so it fits the height too.
+            aw, ah = boxes.get(area, (None, None))
+            if aw and ah and where.get("scale", 1) >= 1:
+                iw, ih = png_size(png)
+                where = {**where, "scale": round(min(1, (ah / aw) / (ih / iw)), 3)}
+            upload = call("POST", "/uploads/images.json",
+                          {"file_name": png.name, "contents": base64.b64encode(png.read_bytes()).decode()})
+            placeholders.append({"position": area, "images": [{"id": upload["id"], **where}]})
         price = round(float(p["price"]) * 100)
         created = call("POST", f"/shops/{shop}/products.json", {
             "title": p["name"],
@@ -205,7 +259,7 @@ def main():
             "variants": [{"id": v["id"], "price": price, "is_enabled": True} for v in variants],
             "print_areas": [{
                 "variant_ids": [v["id"] for v in variants],
-                "placeholders": [{"position": pos, "images": [{"id": upload["id"], **spot}]}],
+                "placeholders": placeholders,
             }],
         })
         costs = [v["cost"] for v in created.get("variants", []) if v.get("is_enabled") and v.get("cost")]
@@ -213,7 +267,9 @@ def main():
             print(f"{p['name']}: Printify cost ${min(costs) / 100:.2f}-{max(costs) / 100:.2f}, price ${price / 100:.2f}")
         row["printify_product_id"] = created["id"]
         row["printify_color"] = color
-        summary.append(line + f" -> {created['id']}")
+        costs = [v.get("cost") for v in created.get("variants", []) if v.get("is_enabled") and v.get("cost")]
+        cost = f", Printify cost ${min(costs) / 100:.2f}-{max(costs) / 100:.2f} vs price ${price / 100:.2f}" if costs else ""
+        summary.append(line + f"{cost} -> {created['id']}")
         if p["id"] in replacing:
             call("DELETE", f"/shops/{shop}/products/{replacing.pop(p['id'])}.json")
             summary.append(f"  (removed the old {p['name']} from Printify)")

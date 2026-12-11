@@ -183,8 +183,51 @@ def leg_design(p, vertical):
     return crit + txt, (100, 150)
 
 
+def badge_design(p):
+    """Left-chest embroidery: just the critter, in a 120 x 105 box (4 x 3.5 in)."""
+    return f'<g transform="translate(60 52.5) scale(0.95)">{CRITTERS[p["critterKey"]]["svg"]}</g>', (120, 105)
+
+
+def back_design(p):
+    """Big back print: chunky slogan plus a small drop line, in a 200 x 150 box."""
+    lines = [html.escape(l) for l in split_lines(p["slogan"])]
+    size = min(fit(l, 196, 60) for l in lines)
+    out = [f'<text x="100" y="{size * 0.86 + i * size * 1.02:.1f}" text-anchor="middle" {FONT} font-size="{size}" fill="{INK}">{l}</text>'
+           for i, l in enumerate(lines)]
+    y = size * 0.86 + (len(lines) - 1) * size * 1.02
+    if p.get("backNote"):
+        out.append(f'<text x="100" y="{y + 26:.1f}" text-anchor="middle" {FONT} font-size="11" letter-spacing="2" fill="{INK}">'
+                   f'{html.escape(p["backNote"])}</text>')
+        y += 26
+    return "\n".join(out), (200, round(y + 6))
+
+
+def sleeve_design(text):
+    """Embroidered sleeve line running down the arm, in a 105 x 180 box (3.5 x 6 in)."""
+    size = fit(text, 170, 30)
+    return (f'<text transform="translate({52.5 - size * 0.36:.1f} 90) rotate(90)" text-anchor="middle" {FONT} '
+            f'font-size="{size}" letter-spacing="1" fill="{INK}">{html.escape(text)}</text>'), (105, 180)
+
+
+def wrist_design(text):
+    """Embroidered cuff tag, in a 60 x 90 box (2 x 3 in): two short centered lines."""
+    parts = [x.strip() for x in text.split("·") if x.strip()]
+    lines = [html.escape(l) for l in (parts if len(parts) > 1 else split_lines(text, 8))]
+    size = min(fit(l, 56, 14) for l in lines)
+    top = 45 - (len(lines) - 1) * size * 0.6 + size * 0.36
+    return "".join(f'<text x="30" y="{top + i * size * 1.2:.1f}" text-anchor="middle" {FONT} font-size="{size}" '
+                   f'fill="{INK}">{l}</text>' for i, l in enumerate(lines)), (60, 90)
+
+
+def recolor(art, p):
+    """Swap the outline/text ink, e.g. cream thread and print on a black garment."""
+    return art.replace(INK, p["ink"]) if p.get("ink") else art
+
+
 def design(p):
-    if p["type"] in ("tee", "hoodie"):
+    if p.get("back") or p.get("sleeves"):
+        return badge_design(p)
+    if p["type"] in ("tee", "hoodie") or p.get("embroidered"):
         return chest_design(p)
     return leg_design(p, vertical=p["type"] == "sweatpants")
 
@@ -194,22 +237,70 @@ PLACEMENT = {"tee": (150, 74, 0.56), "hoodie": (150, 82, 0.52),
              "sweatpants": (112, 62, 0.52), "shorts": (104, 84, 0.52)}
 
 
-def product_svg(p):
+# Embroidered drop pieces: a smaller (~4.5 in) chest/hip stitch-out instead of a 12 in print.
+EMBROIDERY_PLACEMENT = {"tee": (150, 70, 0.3), "hoodie": (150, 78, 0.3),
+                        "sweatpants": (112, 62, 0.22), "shorts": (104, 84, 0.22)}
+
+
+def hex_to_rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def wash_layer(g, color="#ffffff"):
+    """Mottled vintage/stone-wash fade over the garment (mock-up only)."""
+    return f"""<defs><clipPath id="gc"><path d="{g['shape']}"/></clipPath>
+<filter id="wash" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.022 0.05" numOctaves="3" seed="11"/>
+<feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.4 0 0 0 -1.15"/></filter></defs>
+<rect x="0" y="0" width="300" height="300" filter="url(#wash)" clip-path="url(#gc)" opacity="{.18 if sum(hex_to_rgb(color)) < 200 else .4}"/>"""
+
+
+def product_svg(p, side="front"):
     g = GARMENTS[p["type"]]
-    art, (w, _) = design(p)
-    cx, y, s = PLACEMENT[p["type"]]
+    if side == "back":
+        art, (w, _) = back_design(p)
+        cx, y, s = 150, 84, 0.62
+        g = {**g, "extra": f'<path d="M110 50 Q150 70 190 50" fill="none" stroke="{INK}" stroke-width="5" opacity=".35"/>'}
+    elif p.get("back") or p.get("sleeves"):
+        art, (w, _) = badge_design(p)
+        cx, y, s = 184, 92, 0.36  # left chest (wearer's left = viewer's right)
+    else:
+        art, (w, _) = design(p)
+        cx, y, s = (EMBROIDERY_PLACEMENT if p.get("embroidered") else PLACEMENT)[p["type"]]
+    art_sleeves = ""
+    if p.get("wrist") and side == "front":
+        # wearer's left cuff = viewer's right, near the bottom of that sleeve
+        art_sleeves = f'<g transform="translate(224 214) scale(0.38)">{recolor(wrist_design(p["backNote"])[0], p)}</g>'
+    if p.get("sleeves") and side == "front":
+        sl = recolor(sleeve_design(p["slogan"])[0], p)
+        sr = recolor(sleeve_design(p["backNote"])[0], p)
+        # viewer's right = wearer's left sleeve carries the slogan
+        art_sleeves = (f'<g transform="translate(205 128) rotate(-3) scale(0.6)">{sl}</g>'
+                       f'<g transform="translate(32 128) rotate(3) scale(0.6)">{sr}</g>')
+    art = recolor(art, p)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="{html.escape(p['name'])}">
 <ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
 <path d="{g['shape']}" fill="{p['color']}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
+{wash_layer(g, p["color"]) if p.get("washed") else ""}
+<path d="{g['shape']}" fill="none" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
 {g['extra']}
 <g transform="translate({cx - w * s / 2:.1f} {y}) scale({s})">{art}</g>
+{art_sleeves}
 </svg>"""
 
 
-def print_file_svg(p):
+def print_file_svg(p, side="front"):
     """Print-ready artwork: transparent background, 12in wide (chest) or 4in wide (leg)."""
+    if side == "back":
+        art, (w, h) = back_design(p)
+        art = recolor(art, p)
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
+                f'width="12in" height="{12 * h / w:.2f}in">{art}</svg>')
     art, (w, h) = design(p)
+    art = recolor(art, p)
     inches = 12 if p["type"] in ("tee", "hoodie") else 4
+    if p.get("embroidered"):
+        inches = 4  # embroidery stitch area; 4 in at 300 DPI = 1200 px
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
             f'width="{inches}in" height="{inches * h / w:.2f}in">{art}</svg>')
 
@@ -268,6 +359,15 @@ def load_drops():
             "critter": CRITTERS[r["critter"]]["name"], "critterKey": r["critter"],
             "color": r["color"], "slogan": r["slogan"], "price": float(r["price"]),
             "compareAt": None, "badge": "Limited", "description": r["description"],
+            "finish": r.get("finish", ""),
+            "back": (r.get("back") or "").strip().lower() in ("yes", "true", "1"),
+            "sleeves": (r.get("sleeves") or "").strip().lower() in ("yes", "true", "1"),
+            "wrist": (r.get("wrist") or "").strip().lower() in ("yes", "true", "1"),
+            "backNote": (r.get("back_note") or "").strip(),
+            "ink": (r.get("ink") or "").strip(),
+            "imageBack": f"assets/art/{r['id']}-back.svg" if (r.get("back") or "").strip().lower() in ("yes", "true", "1") else None,
+            "embroidered": "embroider" in r.get("finish", "").lower(),
+            "washed": any(w in r.get("finish", "").lower() for w in ("wash", "pigment", "garment-dyed", "vintage")),
             "image": f"assets/art/{r['id']}.svg", "sizes": ["S", "M", "L", "XL", "2XL"],
         })
     return drops, products
@@ -343,6 +443,20 @@ def main():
         folder = prints / "drops" / p["drop"] if p.get("drop") else prints
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f"{p['id']}.svg").write_text(print_file_svg(p), encoding="utf-8")
+        if p.get("wrist"):
+            art, (w, h) = wrist_design(p["backNote"])
+            (folder / f"{p['id']}-wrist.svg").write_text(
+                f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="2in" height="3in">{recolor(art, p)}</svg>',
+                encoding="utf-8")
+        if p.get("sleeves"):
+            for suffix, text in (("-sleeve-l", p["slogan"]), ("-sleeve-r", p["backNote"])):
+                art, (w, h) = sleeve_design(text)
+                (folder / f"{p['id']}{suffix}.svg").write_text(
+                    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="3.5in" height="6in">{recolor(art, p)}</svg>',
+                    encoding="utf-8")
+        if p.get("back"):
+            (ART / f"{p['id']}-back.svg").write_text(product_svg(p, "back"), encoding="utf-8")
+            (folder / f"{p['id']}-back.svg").write_text(print_file_svg(p, "back"), encoding="utf-8")
     for key in CRITTERS:
         (ART / f"critter-{key}.svg").write_text(critter_svg(key), encoding="utf-8")
     (SITE / "favicon.svg").write_text(critter_svg("blorbo", 64), encoding="utf-8")

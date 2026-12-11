@@ -9,6 +9,10 @@ on:
         description: "Recreate these products (comma separated ids, e.g. toast-sweats,ghost-sweats)"
         type: string
         default: ""
+      explore:
+        description: "Dry run only: blank:provider pairs to inspect, e.g. 12882:217"
+        type: string
+        default: ""
       search:
         description: "Only search Printify's catalog for pastel sweatpants/shorts (creates nothing)"
         type: boolean
@@ -56,6 +60,13 @@ jobs:
           npx playwright install --with-deps chromium
           node tools/render_print_pngs.js "$RUNNER_TEMP/png"
           for d in print-files/drops/*/; do [ -d "$d" ] && node tools/render_print_pngs.js "$RUNNER_TEMP/png" "$d"; done
+      - name: List premium garments (dry run only)
+        if: ${{ inputs.dry_run }}
+        env:
+          EXPLORE_BLUEPRINTS: ${{ !contains(inputs.explore, ';') && !contains(inputs.explore, '|') && inputs.explore || '' }}
+          PRICE_PROBE: ${{ (contains(inputs.explore, ';') || contains(inputs.explore, '|')) && inputs.explore || '' }}
+          PNG_DIR: ${{ runner.temp }}/png
+        run: python3 tools/printify_explore.py
       - name: Create products in Printify
         if: ${{ !inputs.search }}
         env:
@@ -73,4 +84,5 @@ jobs:
           git commit -m "Link products to Printify"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
-          gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"
+          # Only main deploys the live site; on a branch the ids ride along in its pull request.
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then gh workflow run pages.yml --ref main; fi

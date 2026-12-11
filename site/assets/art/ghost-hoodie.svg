@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="Boo-tiful Day to Stay In Hoodie">
 <ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
 <path d="M104 50 Q100 14 150 12 Q200 14 196 50 L214 56 L262 108 L250 262 L222 262 L214 136 L214 274 L86 274 L86 136 L78 262 L50 262 L38 108 L86 56 Z" fill="#c6dcef" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
+
+<path d="M104 50 Q100 14 150 12 Q200 14 196 50 L214 56 L262 108 L250 262 L222 262 L214 136 L214 274 L86 274 L86 136 L78 262 L50 262 L38 108 L86 56 Z" fill="none" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
 <path d="M118 52 Q150 80 182 52" fill="none" stroke="#1f1235" stroke-width="5" opacity=".35"/><path d="M136 64 v34 M164 64 v34" stroke="#1f1235" stroke-width="3" opacity=".45"/><path d="M108 222 H192 L182 262 H118 Z" fill="none" stroke="#1f1235" stroke-width="4" opacity=".35"/>
 <g transform="translate(98.0 82) scale(0.52)"><text x="100" y="34" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="29.7" fill="#1f1235">STAY</text>
 <g transform="translate(100 128) scale(1.45)">
@@ -10,4 +12,5 @@
 <ellipse cx="-24" cy="8" rx="6" ry="4" fill="#f9a8d4"/><ellipse cx="24" cy="8" rx="6" ry="4" fill="#f9a8d4"/>
 <path d="M-8 12 q8 8 16 0" fill="#1f1235"/><path d="M-3 16 q3 8 6 0" fill="#f472b6"/></g>
 <text x="100" y="226" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="29.7" fill="#1f1235">IN. BOO.</text></g>
+
 </svg>
