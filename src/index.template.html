@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meme Critter Mart · Funny critter merch that makes people LOL</title>
+<meta name="description" content="Funny, cozy merch starring original meme critters. Tees, hoodies, sweatpants and shorts. Play Critter Catch to win 10% off.">
+<meta property="og:title" content="Meme Critter Mart">
+<meta property="og:description" content="Funny critter merch. Play the mini game, win 10% off.">
+<link rel="canonical" href="https://memecrittermart.com/">
+<meta property="og:url" content="https://memecrittermart.com/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1f1235; --bg:#fffaf0; --pink:#ff5fa2; --yellow:#ffd23f; --blue:#3ec5ff;
+  --green:#6ee7a8; --purple:#8b5cf6; --orange:#ff8a3d; --card:#fff;
+  --shadow:6px 6px 0 var(--ink); --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);
+  background-image:radial-gradient(#ffd6e8 1.5px,transparent 1.5px);background-size:26px 26px}
+h1,h2,h3,.fred{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:999px;
+  padding:14px 26px;font-weight:800;font-size:1.05rem;background:var(--yellow);box-shadow:4px 4px 0 var(--ink);
+  transition:transform .12s, box-shadow .12s;text-decoration:none;color:var(--ink)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.blue{background:var(--blue)}
+.btn.small{padding:9px 16px;font-size:.95rem}
+.btn.full{width:100%;justify-content:center}
+
+/* announcement */
+.announce{background:var(--ink);color:#fff;font-weight:800;font-size:.92rem;overflow:hidden;white-space:nowrap}
+.announce .track{display:inline-block;padding:9px 0;animation:marquee 28s linear infinite}
+.announce span{margin:0 28px}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* header */
+header{position:sticky;top:0;z-index:40;background:rgba(255,250,240,.92);backdrop-filter:blur(8px);border-bottom:3px solid var(--ink)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fredoka;font-weight:700;font-size:1.45rem;text-decoration:none}
+.logo svg{width:44px;height:44px;animation:bob 2.4s ease-in-out infinite}
+.logo b{color:var(--pink)}
+.nav nav{display:flex;gap:22px;font-weight:800}
+.nav nav a{text-decoration:none}
+.nav nav a:hover{color:var(--pink)}
+.cart-btn{position:relative;background:var(--green);padding:10px 18px}
+.cart-count{position:absolute;top:-10px;right:-8px;background:var(--pink);color:#fff;border:3px solid var(--ink);
+  border-radius:999px;min-width:28px;height:28px;display:grid;place-items:center;font-size:.85rem}
+.cart-count.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.5)}}
+@media(max-width:760px){.nav nav{display:none}.logo{font-size:1.15rem}.logo svg{width:36px;height:36px}}
+.logo,.cart-btn{white-space:nowrap}
+
+/* hero */
+.hero{padding:56px 0 40px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.hero h1{font-size:clamp(2.5rem,6vw,4.6rem)}
+.hero h1 .hl{background:var(--yellow);padding:0 10px;border-radius:12px;display:inline-block;transform:rotate(-2deg);border:3px solid var(--ink)}
+.hero h1 .pk{color:var(--pink)}
+.hero p.lead{font-size:1.2rem;max-width:520px;margin:18px 0 26px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:14px}
+.trust{display:flex;flex-wrap:wrap;gap:18px;margin-top:26px;font-weight:800;font-size:.95rem}
+.trust div{display:flex;align-items:center;gap:6px}
+.stage{position:relative;aspect-ratio:1;max-width:460px;margin:0 auto;width:100%}
+.blob{position:absolute;inset:6%;border-radius:46% 54% 60% 40%/50% 40% 60% 50%;background:linear-gradient(135deg,var(--blue),var(--purple));
+  border:4px solid var(--ink);box-shadow:var(--shadow);animation:morph 9s ease-in-out infinite}
+@keyframes morph{50%{border-radius:60% 40% 40% 60%/40% 60% 40% 60%}}
+.stage .hero-tee{position:absolute;inset:14%;filter:drop-shadow(0 10px 0 rgba(0,0,0,.12));animation:bob 3s ease-in-out infinite}
+.floater{position:absolute;width:88px;cursor:pointer;transition:transform .2s}
+.floater:hover{transform:scale(1.2) rotate(-8deg)}
+.f1{top:-2%;left:2%;animation:bob 2.6s ease-in-out infinite}
+.f2{bottom:2%;right:-2%;animation:bob 3.2s ease-in-out infinite .4s}
+.f3{bottom:8%;left:-4%;animation:bob 2.9s ease-in-out infinite .8s}
+.speech{position:absolute;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 12px;font-weight:800;
+  font-size:.9rem;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(6px);transition:.2s;z-index:3}
+.speech.show{opacity:1;transform:none}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr}.stage{max-width:360px}}
+
+/* sections */
+section{padding:56px 0}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.sec-head h2{font-size:clamp(2rem,4vw,2.9rem)}
+.sec-head p{margin:8px 0 0;font-size:1.05rem}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:3px solid var(--ink);background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;transition:.15s}
+.chip:hover{background:#ffe8f2}
+.chip.active{background:var(--ink);color:#fff}
+
+/* product grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
+  display:flex;flex-direction:column;transition:transform .18s}
+.card:hover{transform:translateY(-6px) rotate(-.6deg)}
+.card .pic{position:relative;background:var(--tint,#fff3f8);aspect-ratio:1;display:grid;place-items:center;cursor:pointer;border-bottom:3px solid var(--ink)}
+.card .pic img{width:86%;transition:transform .3s}
+.card:hover .pic img{transform:scale(1.06) rotate(2deg)}
+.badge{position:absolute;top:12px;left:12px;background:var(--pink);color:#fff;border:2px solid var(--ink);border-radius:999px;
+  padding:4px 12px;font-weight:800;font-size:.8rem;transform:rotate(-4deg)}
+.badge.New{background:var(--blue);color:var(--ink)}
+.badge.Bestseller{background:var(--yellow);color:var(--ink)}
+.quick{position:absolute;bottom:12px;right:12px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;
+  font-weight:800;font-size:.8rem;opacity:0;transition:.2s}
+.card:hover .quick{opacity:1}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:1.2rem}
+.meta{font-size:.85rem;font-weight:700;opacity:.7}
+.price{font-family:Fredoka;font-weight:700;font-size:1.35rem}
+.price s{font-size:1rem;opacity:.5;margin-left:6px}
+.sizes{display:flex;gap:5px;flex-wrap:wrap}
+.size{border:2px solid var(--ink);background:#fff;border-radius:10px;min-width:36px;padding:5px 4px;font-weight:800;font-size:.8rem}
+.size.on{background:var(--ink);color:#fff}
+.card .add{margin-top:auto}
+
+/* game */
+.game-sec{background:linear-gradient(135deg,#ffe066,#ff9bd2 55%,#9be7ff);border-top:4px solid var(--ink);border-bottom:4px solid var(--ink)}
+.game-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:34px;align-items:center}
+@media(max-width:860px){.game-grid{grid-template-columns:1fr}}
+.game-copy h2{font-size:clamp(2.2rem,4.5vw,3.2rem)}
+.game-copy ol{font-weight:700;font-size:1.05rem;padding-left:22px;line-height:1.7}
+.game-box{background:#fff;border:4px solid var(--ink);border-radius:28px;box-shadow:8px 8px 0 var(--ink);padding:18px;position:relative}
+.hud{display:flex;justify-content:space-between;font-family:Fredoka;font-weight:700;font-size:1.25rem;margin-bottom:12px}
+.hud .goal{color:var(--purple)}
+.bar{height:14px;background:#eee;border:2px solid var(--ink);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--yellow),var(--pink));transition:width .2s linear}
+.holes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.hole{position:relative;aspect-ratio:1.15;background:radial-gradient(ellipse at 50% 82%,#5b3a1a 0 34%,#8b5a2b 35% 44%,#bbf7d0 45%);
+  border:3px solid var(--ink);border-radius:20px;overflow:hidden;cursor:pointer}
+.hole .critter{position:absolute;left:50%;bottom:-80%;width:70%;transform:translateX(-50%);transition:bottom .16s ease-out}
+.hole.up .critter{bottom:10%}
+.hole.bonk .critter{animation:bonk .3s}
+@keyframes bonk{50%{transform:translateX(-50%) scale(.8,1.15) rotate(10deg)}}
+.hole .pts{position:absolute;top:8%;left:50%;transform:translateX(-50%);font-family:Fredoka;font-weight:700;font-size:1.4rem;
+  animation:rise .7s forwards;pointer-events:none}
+@keyframes rise{to{transform:translate(-50%,-30px);opacity:0}}
+.overlay{position:absolute;inset:0;background:rgba(255,255,255,.94);border-radius:24px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px;z-index:5}
+.overlay h3{font-size:2rem}
+.overlay.hidden{display:none}
+.code{font-family:Fredoka;font-size:2rem;font-weight:700;letter-spacing:3px;border:3px dashed var(--ink);border-radius:14px;
+  padding:8px 20px;background:#fffbe6}
+
+/* reviews + perks */
+.reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.review{background:#fff;border:3px solid var(--ink);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.review:nth-child(2){transform:rotate(1deg)}.review:nth-child(3){transform:rotate(-1deg)}
+.stars{color:#f59e0b;font-size:1.2rem;letter-spacing:2px}
+.review p{font-size:1.05rem;font-weight:700}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.perk{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:18px;text-align:center;font-weight:800}
+.perk .ic{font-size:2.2rem}
+details{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+summary{font-weight:800;cursor:pointer;font-size:1.05rem}
+details p{margin:10px 0 0}
+
+/* newsletter + footer */
+.news{background:var(--purple);color:#fff;border:4px solid var(--ink);border-radius:30px;box-shadow:var(--shadow);padding:36px;text-align:center}
+.news form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.news input{border:3px solid var(--ink);border-radius:999px;padding:14px 20px;font:inherit;min-width:260px}
+footer{background:var(--ink);color:#fff;padding:40px 0;margin-top:50px;font-size:.92rem}
+footer .cols{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
+footer a{opacity:.8;text-decoration:none;display:block;margin:4px 0}
+footer .fine{opacity:.6;margin-top:24px}
+
+/* drawer + modal */
+.scrim{position:fixed;inset:0;background:rgba(31,18,53,.45);opacity:0;pointer-events:none;transition:.25s;z-index:60}
+.scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--bg);border-left:4px solid var(--ink);
+  transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1.2);z-index:70;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{position:static;display:flex;justify-content:space-between;align-items:center;padding:18px 20px;background:var(--yellow)}
+.x{border:3px solid var(--ink);background:#fff;border-radius:999px;width:40px;height:40px;font-weight:900;font-size:1.1rem}
+.ship{padding:14px 20px;border-bottom:3px dashed var(--ink);font-weight:800;font-size:.95rem}
+.ship .bar{margin:8px 0 0}
+.items{flex:1;overflow:auto;padding:10px 20px}
+.item{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:2px solid #f0e6d6}
+.item img{width:72px;background:#fff;border:2px solid var(--ink);border-radius:12px}
+.item .n{font-weight:800}
+.qty{display:flex;align-items:center;gap:6px;margin-top:4px}
+.qty button{width:28px;height:28px;border:2px solid var(--ink);background:#fff;border-radius:8px;font-weight:900}
+.empty{text-align:center;padding:40px 10px;font-weight:700}
+.empty img{width:120px}
+.foot{padding:16px 20px;border-top:3px solid var(--ink);background:#fff}
+.promo{display:flex;gap:8px;margin-bottom:10px}
+.promo input{flex:1;border:3px solid var(--ink);border-radius:12px;padding:10px;font:inherit;text-transform:uppercase}
+.row{display:flex;justify-content:space-between;font-weight:800;margin:6px 0}
+.row.total{font-family:Fredoka;font-size:1.35rem}
+.row.disc{color:#16a34a}
+.msg{font-size:.85rem;font-weight:700;min-height:1.2em}
+.modal{position:fixed;inset:0;display:grid;place-items:center;z-index:80;pointer-events:none;opacity:0;transition:.2s;padding:16px}
+.modal.show{opacity:1;pointer-events:auto}
+.modal .panel{background:var(--bg);border:4px solid var(--ink);border-radius:28px;box-shadow:10px 10px 0 var(--ink);max-width:820px;
+  width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;transform:scale(.9);transition:.25s}
+.modal.show .panel{transform:none}
+.modal .pic{background:var(--tint,#fff3f8);display:grid;place-items:center;border-right:4px solid var(--ink);padding:20px}
+.modal .info{padding:28px;display:flex;flex-direction:column;gap:14px;position:relative}
+.modal .info .x{position:absolute;top:14px;right:14px}
+@media(max-width:700px){.modal .panel{grid-template-columns:1fr}.modal .pic{border-right:0;border-bottom:4px solid var(--ink)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:#fff;padding:14px 22px;
+  border-radius:999px;font-weight:800;z-index:90;visibility:hidden;transition:transform .3s,visibility .3s cubic-bezier(.2,.9,.3,1.3);display:flex;gap:10px;align-items:center}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast button{background:var(--yellow);border:0;border-radius:999px;padding:6px 12px;font-weight:800}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="announce" aria-label="Announcements"><div class="track">
+  <span>🚚 Free shipping on orders over $60</span><span>🎮 Play Critter Catch, win 10% off</span><span>↩️ 30-day no-drama returns</span><span>🧵 Printed on demand, made to order</span>
+  <span>🚚 Free shipping on orders over $60</span><span>🎮 Play Critter Catch, win 10% off</span><span>↩️ 30-day no-drama returns</span><span>🧵 Printed on demand, made to order</span>
+</div></div>
+
+<header><div class="wrap nav">
+  <a class="logo" href="#top" id="logo"><span id="logoArt"></span>Meme Critter <b>Mart</b></a>
+  <nav><a href="#shop">Shop</a><a href="#game">Win 10% off</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a></nav>
+  <button class="btn small cart-btn" id="openCart" aria-label="Open cart">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <h1>Merch so funny<br>your closet will <span class="hl">LOL</span><br><span class="pk">for real.</span></h1>
+    <p class="lead">Cozy tees, hoodies, sweats and shorts starring a squad of gloriously unhinged little critters. Wear the meme. Become the meme.</p>
+    <div class="ctas">
+      <a class="btn pink" href="#shop">Shop the drop →</a>
+      <a class="btn blue" href="#game">🎮 Play &amp; win 10% off</a>
+    </div>
+    <div class="trust"><div>🚚 Free shipping $60+</div><div>↩️ Easy returns</div><div>🔒 Secure checkout</div></div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="blob"></div>
+    <img class="hero-tee" id="heroTee" alt="Featured critter tee">
+    <div class="speech" id="speech"></div>
+  </div>
+</div></section>
+
+<section id="shop"><div class="wrap">
+  <div class="sec-head">
+    <div><h2>Fresh critter drip 🔥</h2><p>__PRODUCT_COUNT__ goofy designs. Pick a size, add to cart, done.</p></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section id="game" class="game-sec"><div class="wrap game-grid">
+  <div class="game-copy">
+    <h2>Critter Catch 🎯<br>Win 10% off</h2>
+    <ol>
+      <li>Critters pop out of their holes. Tap them fast!</li>
+      <li>Don't tap Grumpus the rock. He's mad. You lose 2 points.</li>
+      <li>Catch <b>15 points</b> in 20 seconds to unlock your code.</li>
+    </ol>
+    <p><b>Tip:</b> Golden critters are worth 3 points ✨</p>
+  </div>
+  <div class="game-box">
+    <div class="hud"><span>Score: <b id="score">0</b></span><span class="goal">Goal: 15</span><span>⏱ <b id="time">20</b>s</span></div>
+    <div class="bar"><i id="timebar"></i></div>
+    <div class="holes" id="holes"></div>
+    <div class="overlay" id="overlay">
+      <h3 id="ovTitle">Ready to catch some critters?</h3>
+      <p id="ovText">20 seconds. 15 points. 10% off your order.</p>
+      <div id="ovCode"></div>
+      <button class="btn pink" id="playBtn">▶ Play now</button>
+    </div>
+  </div>
+</div></section>
+
+<section id="reviews"><div class="wrap">
+  <div class="sec-head"><div><h2>People are LOL-ing 😂</h2><p>Sample reviews for the demo. Swap in real ones before launch.</p></div></div>
+  <div class="reviews">
+    <div class="review"><div class="stars">★★★★★</div><p>"Wore the Headache.exe tee to a Monday meeting. Three coworkers asked where I got it."</p><small>Sample review</small></div>
+    <div class="review"><div class="stars">★★★★★</div><p>"The Do Not Disturb hoodie is SO soft. My roommate now respects my nap schedule."</p><small>Sample review</small></div>
+    <div class="review"><div class="stars">★★★★★</div><p>"Won 10% off on the critter game on my 4th try. Totally worth it. Grumpus is evil."</p><small>Sample review</small></div>
+  </div>
+</div></section>
+
+<section><div class="wrap perks">
+  <div class="perk"><div class="ic">🧵</div>Soft, premium blanks</div>
+  <div class="perk"><div class="ic">🚚</div>Free shipping over $60</div>
+  <div class="perk"><div class="ic">↩️</div>30-day easy returns</div>
+  <div class="perk"><div class="ic">🎨</div>100% original critter art</div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="sec-head"><div><h2>Questions? We got answers 🤓</h2></div></div>
+  <details><summary>How long does shipping take?</summary><p>Every piece is printed to order. Most orders ship in 2 to 5 business days, then 3 to 7 days in transit.</p></details>
+  <details><summary>How do sizes fit?</summary><p>Unisex, true to size. Want it oversized? Size up one. Hoodies already run a little roomy for maximum cozy.</p></details>
+  <details><summary>How do I use my 10% code?</summary><p>Win Critter Catch, then hit "Apply to cart" or paste the code in the cart's promo box.</p></details>
+  <details><summary>Who are these critters?</summary><p>Blorbo, Sparky Toast, Derp Duck, Grumpus, Floppy Fish and Ghosty are our own original characters, drawn just for this shop.</p></details>
+</div></section>
+
+<section><div class="wrap"><div class="news">
+  <h2>Join the Critter Club 💌</h2>
+  <p>New drops, secret codes and dumb jokes. No spam, pinky promise.</p>
+  <form id="newsForm"><input type="email" required placeholder="you@email.com" aria-label="Email"><button class="btn">Sign me up</button></form>
+</div></div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><div class="fred" style="font-size:1.4rem">Meme Critter Mart</div><p>Funny clothes for funny people.</p></div>
+    <div><b>Shop</b><a href="#shop">All merch</a><a href="#game">Win 10% off</a></div>
+    <div><b>Help</b><a href="#faq">FAQ</a><a href="#faq">Shipping &amp; returns</a></div>
+  </div>
+  <p class="fine">© <span id="yr"></span> Meme Critter Mart. All characters and artwork are original creations of Meme Critter Mart and are not affiliated with, endorsed by, or sponsored by any game, toy, or media company.</p>
+</div></footer>
+
+<!-- cart drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping cart">
+  <header><h3 class="fred">Your cart 🛒</h3><button class="x" id="closeCart" aria-label="Close cart">✕</button></header>
+  <div class="ship"><span id="shipMsg"></span><div class="bar"><i id="shipBar"></i></div></div>
+  <div class="items" id="items"></div>
+  <div class="foot">
+    <div class="promo"><input id="promoInput" placeholder="Promo code" aria-label="Promo code"><button class="btn small" id="promoBtn">Apply</button></div>
+    <div class="msg" id="promoMsg"></div>
+    <div class="row"><span>Subtotal</span><span id="sub">$0.00</span></div>
+    <div class="row disc" id="discRow" hidden><span>Critter discount (10%)</span><span id="disc"></span></div>
+    <div class="row"><span>Shipping</span><span id="shipCost"></span></div>
+    <div class="row total"><span>Total</span><span id="total">$0.00</span></div>
+    <button class="btn pink full" id="checkout" style="margin-top:10px">Checkout →</button>
+  </div>
+</aside>
+
+<!-- quick view / checkout modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+const PRODUCTS = /*__PRODUCTS__*/[];
+const CRITTERS = /*__CRITTERS__*/{};
+const CODE = "CRITTER10", FREE_SHIP = 60, SHIP_COST = 5.99, GOAL = 15, GAME_TIME = 20;
+const $ = s => document.querySelector(s);
+const money = n => "$" + n.toFixed(2);
+const critterSvg = k => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-55 -55 110 110">${CRITTERS[k]}</svg>`;
+const tint = c => c + "55";
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+};
+$("#yr").textContent = new Date().getFullYear();
+$("#logoArt").innerHTML = critterSvg("blorbo");
+
+/* ---------- tiny sound effects (no files) ---------- */
+let actx;
+function beep(f = 600, d = .08, type = "square", vol = .05){
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + d); o.stop(actx.currentTime + d);
+  } catch {}
+}
+
+/* ---------- hero ---------- */
+const heroPicks = ["nap-tee", "duck-tee", "fish-hoodie", "ghost-hoodie"];
+let heroI = 0;
+function cycleHero(){
+  const p = PRODUCTS.find(x => x.id === heroPicks[heroI++ % heroPicks.length]) || PRODUCTS[0];
+  $("#heroTee").src = p.image; $("#heroTee").alt = p.name;
+}
+cycleHero(); setInterval(cycleHero, 3200);
+const quips = {ghost:"boo. (shyly)", duck:"what year is it??", fish:"*flop* *flop*", toast:"I'm toast!", blorbo:"5 more minutes...", rock:"leave me alone."};
+[["ghost","f1"],["duck","f2"],["fish","f3"]].forEach(([k, cls]) => {
+  const d = document.createElement("div");
+  d.className = "floater " + cls; d.innerHTML = critterSvg(k); d.title = "Poke me";
+  d.onclick = () => {
+    const s = $("#speech"); s.textContent = quips[k];
+    s.style.left = d.offsetLeft + "px"; s.style.top = (d.offsetTop - 34) + "px";
+    s.classList.add("show"); beep(880, .12, "triangle");
+    clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove("show"), 1600);
+  };
+  $("#stage").appendChild(d);
+});
+
+/* ---------- catalog ---------- */
+const FILTERS = [["all","All"],["tee","Tees"],["hoodie","Hoodies"],["sweatpants","Sweatpants"],["shorts","Shorts"]];
+let filter = "all";
+const picked = {};
+function renderChips(){
+  $("#chips").innerHTML = FILTERS.map(([k, l]) =>
+    `<button class="chip ${k === filter ? "active" : ""}" data-f="${k}">${l}</button>`).join("");
+}
+function priceHtml(p){ return `${money(p.price)}${p.compareAt ? `<s>${money(p.compareAt)}</s>` : ""}`; }
+function sizeHtml(p){ return p.sizes.map(s => `<button class="size ${picked[p.id] === s ? "on" : ""}" data-size="${s}" data-id="${p.id}">${s}</button>`).join(""); }
+function renderGrid(){
+  const list = PRODUCTS.filter(p => filter === "all" || p.type === filter);
+  $("#grid").innerHTML = list.map(p => `
+    <article class="card">
+      <div class="pic" style="--tint:${tint(p.color)}" data-view="${p.id}">
+        ${p.badge ? `<span class="badge ${p.badge}">${p.badge}</span>` : ""}
+        <img src="${p.image}" alt="${p.name}" loading="lazy">
+        <span class="quick">👀 Quick look</span>
+      </div>
+      <div class="body">
+        <div class="meta">${p.typeLabel} · starring ${p.critter}</div>
+        <h3>${p.name}</h3>
+        <div class="price">${priceHtml(p)}</div>
+        <div class="sizes">${sizeHtml(p)}</div>
+        <button class="btn small full add" data-add="${p.id}">Add to cart</button>
+      </div>
+    </article>`).join("");
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-f],[data-size],[data-add],[data-view]");
+  if (!t) return;
+  if (t.dataset.f){ filter = t.dataset.f; renderChips(); renderGrid(); beep(500, .05); }
+  else if (t.dataset.size){ picked[t.dataset.id] = t.dataset.size; document.querySelectorAll(`[data-id="${t.dataset.id}"]`).forEach(b => b.classList.toggle("on", b.dataset.size === t.dataset.size)); beep(700, .04); }
+  else if (t.dataset.add){ addToCart(t.dataset.add, t); }
+  else if (t.dataset.view){ quickView(t.dataset.view); }
+});
+
+/* ---------- quick view ---------- */
+function openModal(html){ $("#panel").innerHTML = html; $("#modal").classList.add("show"); $("#scrim").classList.add("show"); }
+function closeModal(){ $("#modal").classList.remove("show"); if (!$("#drawer").classList.contains("open")) $("#scrim").classList.remove("show"); }
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.target.closest(".x")) closeModal(); });
+function quickView(id){
+  const p = PRODUCTS.find(x => x.id === id);
+  openModal(`
+    <div class="pic" style="--tint:${tint(p.color)}"><img src="${p.image}" alt="${p.name}" style="width:100%"></div>
+    <div class="info">
+      <button class="x" aria-label="Close">✕</button>
+      <div class="meta">${p.typeLabel} · starring ${p.critter}</div>
+      <h2>${p.name}</h2>
+      <div class="price">${priceHtml(p)}</div>
+      <p>${p.description}</p>
+      <div><b>Size</b><div class="sizes" style="margin-top:6px">${sizeHtml(p)}</div></div>
+      <button class="btn pink full" data-add="${p.id}">Add to cart · ${money(p.price)}</button>
+      <div class="meta">🚚 Free shipping over $60 · ↩️ 30-day returns</div>
+    </div>`);
+}
+
+/* ---------- cart ---------- */
+let cart = store.get("mcm_cart", []);
+let promo = store.get("mcm_promo", null);
+function saveCart(){ store.set("mcm_cart", cart); store.set("mcm_promo", promo); renderCart(); }
+function addToCart(id, btn){
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!picked[id]){
+    toast("Pick a size first 👕");
+    document.querySelectorAll(`.sizes [data-id="${id}"]`).forEach(b => b.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"none"}], {duration:250, iterations:2}));
+    return;
+  }
+  const line = cart.find(l => l.id === id && l.size === picked[id]);
+  line ? line.qty++ : cart.push({id, size: picked[id], qty: 1});
+  saveCart(); beep(660, .07, "triangle"); setTimeout(() => beep(990, .09, "triangle"), 70);
+  const c = $("#cartCount"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+  if (btn){ const old = btn.textContent; btn.textContent = "Added! 🎉"; setTimeout(() => btn.textContent = old, 1100); }
+  toast(`${p.name} (${picked[id]}) added`, "View cart", openCart);
+}
+function totals(){
+  const sub = cart.reduce((s, l) => s + PRODUCTS.find(p => p.id === l.id).price * l.qty, 0);
+  const disc = promo === CODE ? sub * .10 : 0;
+  const ship = sub === 0 || sub - disc >= FREE_SHIP ? 0 : SHIP_COST;
+  return {sub, disc, ship, total: sub - disc + ship};
+}
+function renderCart(){
+  const n = cart.reduce((s, l) => s + l.qty, 0);
+  $("#cartCount").textContent = n;
+  const {sub, disc, ship, total} = totals();
+  const left = FREE_SHIP - (sub - disc);
+  $("#shipMsg").textContent = sub === 0 ? "Add $60 of goodies for free shipping 🚚" : left > 0 ? `You're ${money(left)} away from FREE shipping 🚚` : "You unlocked FREE shipping! 🎉";
+  $("#shipBar").style.width = Math.min(100, (sub - disc) / FREE_SHIP * 100) + "%";
+  $("#items").innerHTML = cart.length ? cart.map((l, i) => {
+    const p = PRODUCTS.find(x => x.id === l.id);
+    return `<div class="item"><img src="${p.image}" alt=""><div><div class="n">${p.name}</div><div class="meta">Size ${l.size} · ${money(p.price)}</div>
+      <div class="qty"><button data-q="${i}" data-d="-1" aria-label="Less">−</button><b>${l.qty}</b><button data-q="${i}" data-d="1" aria-label="More">+</button></div></div>
+      <b>${money(p.price * l.qty)}</b></div>`;
+  }).join("") : `<div class="empty">${critterSvg("blorbo").replace("<svg", '<svg width="120"')}<p>Your cart is empty.<br>Blorbo is sad (and sleepy).</p><a class="btn small" href="#shop" onclick="closeCart()">Start shopping</a></div>`;
+  $("#sub").textContent = money(sub);
+  $("#discRow").hidden = !disc; $("#disc").textContent = "−" + money(disc);
+  $("#shipCost").textContent = ship ? money(ship) : "FREE";
+  $("#total").textContent = money(total);
+  $("#promoInput").value = promo || "";
+  $("#checkout").disabled = !cart.length; $("#checkout").style.opacity = cart.length ? 1 : .5;
+}
+$("#items").addEventListener("click", e => {
+  const b = e.target.closest("[data-q]"); if (!b) return;
+  const l = cart[+b.dataset.q]; l.qty += +b.dataset.d;
+  if (l.qty <= 0) cart.splice(+b.dataset.q, 1);
+  saveCart(); beep(500, .04);
+});
+function applyPromo(code){
+  code = (code || "").trim().toUpperCase();
+  if (code === CODE && store.get("mcm_won", false)){ promo = CODE; $("#promoMsg").textContent = "✅ 10% off applied. Nice catching!"; beep(1040, .15, "triangle"); }
+  else if (code === CODE){ $("#promoMsg").textContent = "🎮 Win Critter Catch first to unlock this code!"; }
+  else { promo = null; $("#promoMsg").textContent = code ? "❌ That code doesn't exist (yet)." : ""; }
+  saveCart();
+}
+$("#promoBtn").onclick = () => applyPromo($("#promoInput").value);
+function openCart(){ $("#drawer").classList.add("open"); $("#scrim").classList.add("show"); }
+function closeCart(){ $("#drawer").classList.remove("open"); if (!$("#modal").classList.contains("show")) $("#scrim").classList.remove("show"); }
+$("#openCart").onclick = openCart; $("#closeCart").onclick = closeCart;
+$("#scrim").onclick = () => { closeCart(); closeModal(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeCart(); closeModal(); } });
+$("#checkout").onclick = () => {
+  const {total} = totals();
+  closeCart();
+  openModal(`<div class="pic" style="--tint:#ffd23f55">${critterSvg("toast").replace("<svg", '<svg width="70%"')}</div>
+    <div class="info"><button class="x" aria-label="Close">✕</button>
+      <h2>Almost there! 🚧</h2>
+      <p>This is a demo store, so checkout isn't live yet. Your order total would be <b>${money(total)}</b>.</p>
+      <p class="meta">Store owner: connect Stripe Checkout or Shopify Buy Button here to take real payments.</p>
+      <button class="btn full" onclick="closeModal()">Keep browsing</button></div>`);
+};
+
+/* ---------- toast ---------- */
+function toast(text, action, fn){
+  const t = $("#toast");
+  t.innerHTML = `<span>${text}</span>${action ? `<button>${action}</button>` : ""}`;
+  if (action) t.querySelector("button").onclick = () => { fn(); t.classList.remove("show"); };
+  t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+$("#newsForm").onsubmit = e => { e.preventDefault(); e.target.reset(); toast("You're in the Critter Club! 💌"); confetti(); };
+
+/* ---------- Critter Catch mini game ---------- */
+const GOOD = ["blorbo", "toast", "duck", "fish", "ghost"];
+const holes = [];
+for (let i = 0; i < 9; i++){
+  const h = document.createElement("div"); h.className = "hole";
+  h.innerHTML = `<div class="critter"></div>`;
+  h.addEventListener("pointerdown", () => whack(h));
+  $("#holes").appendChild(h); holes.push(h);
+}
+let score = 0, timeLeft = GAME_TIME, playing = false, tick, spawner;
+function setCritter(h, kind, gold){
+  h.dataset.kind = kind; h.dataset.gold = gold ? 1 : "";
+  let svg = critterSvg(kind);
+  if (gold) svg = svg.replace("<svg", '<svg style="filter:drop-shadow(0 0 8px gold) saturate(1.6) hue-rotate(-20deg)"');
+  h.querySelector(".critter").innerHTML = svg;
+}
+function spawn(){
+  if (!playing) return;
+  const free = holes.filter(h => !h.classList.contains("up"));
+  if (free.length){
+    const h = free[Math.floor(Math.random() * free.length)];
+    const bad = Math.random() < .22, gold = !bad && Math.random() < .12;
+    setCritter(h, bad ? "rock" : GOOD[Math.floor(Math.random() * GOOD.length)], gold);
+    h.classList.add("up");
+    const stay = Math.max(520, 1100 - (GAME_TIME - timeLeft) * 25);
+    clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove("up"), stay);
+  }
+  spawner = setTimeout(spawn, Math.max(330, 700 - (GAME_TIME - timeLeft) * 18));
+}
+function floatPts(h, txt, color){
+  const s = document.createElement("span"); s.className = "pts"; s.textContent = txt; s.style.color = color;
+  h.appendChild(s); setTimeout(() => s.remove(), 700);
+}
+function whack(h){
+  if (!playing || !h.classList.contains("up")) return;
+  h.classList.remove("up"); h.classList.add("bonk"); setTimeout(() => h.classList.remove("bonk"), 300);
+  clearTimeout(h._t);
+  if (h.dataset.kind === "rock"){ score = Math.max(0, score - 2); floatPts(h, "−2 😠", "#ef4444"); beep(140, .2, "sawtooth", .06); }
+  else { const pts = h.dataset.gold ? 3 : 1; score += pts; floatPts(h, "+" + pts, h.dataset.gold ? "#f59e0b" : "#16a34a"); beep(500 + score * 30, .07); }
+  $("#score").textContent = score;
+}
+function startGame(){
+  score = 0; timeLeft = GAME_TIME; playing = true;
+  $("#score").textContent = 0; $("#time").textContent = timeLeft; $("#timebar").style.width = "100%";
+  $("#overlay").classList.add("hidden");
+  holes.forEach(h => h.classList.remove("up"));
+  const t0 = performance.now();
+  tick = setInterval(() => {
+    const el = (performance.now() - t0) / 1000;
+    timeLeft = Math.max(0, GAME_TIME - el);
+    $("#time").textContent = Math.ceil(timeLeft);
+    $("#timebar").style.width = (timeLeft / GAME_TIME * 100) + "%";
+    if (timeLeft <= 0) endGame();
+  }, 100);
+  spawn();
+}
+function showCode(){
+  $("#ovCode").innerHTML = `<div class="code">${CODE}</div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+      <button class="btn small" id="copyCode">📋 Copy</button><button class="btn small blue" id="applyCode">Apply to cart</button></div>`;
+  $("#copyCode").onclick = () => { navigator.clipboard?.writeText(CODE); toast("Code copied! 📋"); };
+  $("#applyCode").onclick = () => { applyPromo(CODE); openCart(); };
+}
+function endGame(){
+  playing = false; clearInterval(tick); clearTimeout(spawner);
+  holes.forEach(h => h.classList.remove("up"));
+  $("#overlay").classList.remove("hidden");
+  if (score >= GOAL){
+    store.set("mcm_won", true);
+    $("#ovTitle").textContent = `🎉 ${score} points! You won!`;
+    $("#ovText").textContent = "Here's 10% off your order. The critters are proud of you.";
+    showCode(); confetti(); [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .15, "triangle"), i * 120));
+    $("#playBtn").textContent = "↻ Play again";
+  } else {
+    $("#ovTitle").textContent = `${score} points. So close! 😅`;
+    $("#ovText").textContent = `You need ${GOAL}. Grumpus is laughing at you. Try again?`;
+    $("#ovCode").innerHTML = ""; beep(220, .3, "sawtooth");
+    $("#playBtn").textContent = "↻ Try again";
+  }
+}
+$("#playBtn").onclick = startGame;
+if (store.get("mcm_won", false)){
+  $("#ovTitle").textContent = "You already won! 🏆"; $("#ovText").textContent = "Your 10% code is still good. Play again for fun.";
+  showCode(); $("#playBtn").textContent = "▶ Play again";
+}
+
+/* ---------- confetti ---------- */
+function confetti(){
+  const c = $("#confetti"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#ff5fa2", "#ffd23f", "#3ec5ff", "#6ee7a8", "#8b5cf6", "#ff8a3d"];
+  const ps = Array.from({length: 160}, () => ({x: c.width / 2, y: c.height / 2, vx: (Math.random() - .5) * 16, vy: Math.random() * -16 - 4,
+    s: Math.random() * 8 + 5, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[Math.floor(Math.random() * cols.length)]}));
+  let f = 0;
+  (function loop(){
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach(p => { p.vy += .45; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+    if (++f < 150) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+renderChips(); renderGrid(); renderCart();
+</script>
+</body>
+</html>

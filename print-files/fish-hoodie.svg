@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230" width="12in" height="13.80in"><text x="100" y="34" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="21.6" fill="#1f1235">PEAK</text>
+<g transform="translate(100 128) scale(1.45)">
+<path d="M24 0 L50 -24 L46 0 L50 24 Z" fill="#f97316" stroke="#1f1235" stroke-width="4" stroke-linejoin="round"/>
+<ellipse cx="-6" cy="0" rx="36" ry="26" fill="#fb923c" stroke="#1f1235" stroke-width="4"/>
+<path d="M-14 -24 q10 -18 26 -4" fill="#fdba74" stroke="#1f1235" stroke-width="3"/>
+<circle cx="-22" cy="-6" r="11" fill="#fff" stroke="#1f1235" stroke-width="3"/><circle cx="-24" cy="-4" r="4" fill="#1f1235"/>
+<path d="M-40 10 q4 6 10 2" fill="none" stroke="#1f1235" stroke-width="3" stroke-linecap="round"/>
+<path d="M-4 4 q6 6 0 12 M8 4 q6 6 0 12" fill="none" stroke="#fde68a" stroke-width="3"/>
+<path d="M-46 -34 q4 6 0 10 M-36 -42 q4 6 0 10 M40 34 q-6 4 -10 0" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></g>
+<text x="100" y="226" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="21.6" fill="#1f1235">PERFORMANCE</text></svg>
