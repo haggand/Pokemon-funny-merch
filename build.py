@@ -10,12 +10,17 @@ All critters below are original doodles made for this shop.
 import csv
 import html
 import json
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 SITE = ROOT / "site"
 ART = SITE / "assets" / "art"
 INK = "#1f1235"
+
+# Checkout settings (shared by the page and the checkout worker).
+PROMO_CODE, PROMO_PERCENT = "CRITTER10", 10
+FREE_SHIP_CENTS, SHIP_COST_CENTS = 6000, 599
 
 # ---------------------------------------------------------------- critters
 # Each critter is drawn in a box from -50..50 on both axes.
@@ -235,6 +240,53 @@ def load_products():
     return products
 
 
+def load_printify():
+    """data/printify.csv maps each shop product id to its Printify product (optional)."""
+    path = ROOT / "data" / "printify.csv"
+    if not path.exists():
+        return {}
+    with open(path, newline="", encoding="utf-8") as f:
+        return {r["id"].strip(): r for r in csv.DictReader(f) if r.get("id")}
+
+
+def write_checkout_catalog(products):
+    """Prices and Printify ids for the checkout worker (worker/catalog.json).
+
+    The worker charges these prices, never what the browser sends.
+    Keep shipping and promo in sync with the constants in the page's script.
+    """
+    mapping = load_printify()
+    catalog = {
+        "currency": "usd",
+        "shipping": {"freeOverCents": FREE_SHIP_CENTS, "costCents": SHIP_COST_CENTS},
+        "promo": {"code": PROMO_CODE, "percent": PROMO_PERCENT},
+        "products": {
+            p["id"]: {
+                "id": p["id"],
+                "name": p["name"],
+                "description": p["description"],
+                "priceCents": round(p["price"] * 100),
+                "sizes": p["sizes"],
+                "printifyProductId": (mapping.get(p["id"], {}).get("printify_product_id") or "").strip(),
+                "printifyColor": (mapping.get(p["id"], {}).get("printify_color") or "").strip(),
+            }
+            for p in products
+        },
+    }
+    out = ROOT / "worker" / "catalog.json"
+    out.write_text(json.dumps(catalog, indent=1), encoding="utf-8")
+    missing = [i for i, p in catalog["products"].items() if not p["printifyProductId"]]
+    if missing:
+        print(f"Note: no Printify product id yet for {len(missing)} products (data/printify.csv)")
+
+
+def checkout_url():
+    """Worker address for the Checkout button. Stays off until products are linked to Printify."""
+    url = os.environ.get("CHECKOUT_API_URL", "").rstrip("/")
+    linked = any((r.get("printify_product_id") or "").strip() for r in load_printify().values())
+    return url if linked else ""
+
+
 def main():
     ART.mkdir(parents=True, exist_ok=True)
     products = load_products()
@@ -252,8 +304,10 @@ def main():
     page = (template
             .replace("/*__PRODUCTS__*/[]", json.dumps(products, indent=1))
             .replace("/*__CRITTERS__*/{}", json.dumps(critters))
-            .replace("__PRODUCT_COUNT__", str(len(products))))
+            .replace("__PRODUCT_COUNT__", str(len(products)))
+            .replace("/*__CHECKOUT_URL__*/\"\"", json.dumps(checkout_url())))
     (SITE / "index.html").write_text(page, encoding="utf-8")
+    write_checkout_catalog(products)
     print(f"Built {len(products)} products -> {SITE / 'index.html'}")
 
 

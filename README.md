@@ -48,10 +48,42 @@ Then enter `memecrittermart.com` as the custom domain, wait for the DNS check to
 - Reviews, perks, FAQ and newsletter signup
 - Mobile-first layout, respects reduced-motion settings
 
-## Before taking real orders
+## Taking real orders (Stripe + Printify)
 
-1. **Payments:** the Checkout button shows a placeholder. Easiest options: Stripe Payment Links / Stripe Checkout, a Shopify Buy Button, or move the catalog into Wix Stores.
-2. **Printing:** connect a print-on-demand provider (e.g. Printful or Printify) so orders are printed and shipped automatically.
-3. **Discount code:** the code lives in the page's JavaScript, so a savvy visitor could find it. Create `CRITTER10` in your payment provider and limit it to one use per customer.
-4. **Reviews:** the three reviews are labelled samples. Replace them with real customer reviews (fake reviews break FTC rules).
-5. **Newsletter:** hook the signup form up to an email tool (e.g. Mailchimp, Klaviyo).
+How an order flows:
+
+1. Shopper clicks **Checkout** → the site sends the cart (product ids, sizes, quantities, promo code) to a small Cloudflare Worker (`worker/`).
+2. The worker looks up the real prices in `worker/catalog.json` (built from `data/products.csv`), applies **CRITTER10** (10% off) if the shopper won it, adds shipping ($5.99, free from $60 after discount, same rule as the cart) and opens a **Stripe Checkout** page.
+3. Shopper pays on Stripe (cards, Apple Pay, Google Pay). Stripe emails the receipt and sends them back to the shop's "Order placed!" screen.
+4. Stripe tells the worker the order is paid (webhook). The worker re-checks the payment with Stripe, picks the matching Printify variant by size, and creates the order in Printify, which prints and ships it with tracking emails.
+
+Stripe **test** payments (keys starting `sk_test_`) only check the Printify product/size match and don't place a real Printify order. Switch to the `sk_live_` key to go live.
+
+### One-time setup (about 30 minutes)
+
+1. **Stripe:** sign up at stripe.com, finish account activation (business details + bank account). Copy the **Secret key** from Developers → API keys (start with the test key).
+2. **Cloudflare (free):** sign up at cloudflare.com, open **Workers & Pages** once so it gives you a `workers.dev` subdomain. Create an API token at My Profile → API Tokens → *Edit Cloudflare Workers* template. Copy your **Account ID** from the Workers & Pages overview.
+3. **Printify:** add a payment method (Printify bills you per order). Add a store of type **API** (My stores → Add new store → API). Create a token at Account → Connections → Personal access tokens (scopes: shops, products, orders). Your **shop id** is the number in the address bar when you open that store.
+4. **GitHub secrets:** in this repo go to Settings → Secrets and variables → Actions → *New repository secret* and add:
+
+   | Name | Value |
+   |---|---|
+   | `STRIPE_SECRET_KEY` | Stripe secret key (`sk_test_...` first, `sk_live_...` to go live) |
+   | `CLOUDFLARE_API_TOKEN` | Cloudflare API token |
+   | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account id |
+   | `PRINTIFY_API_TOKEN` | Printify personal access token |
+   | `PRINTIFY_SHOP_ID` | Printify API store id |
+
+   Never paste these keys into chat, code or the CSV files.
+5. **Product ids:** easiest is **Actions → Create Printify products → Run workflow**. It uploads all designs, creates the products in your Printify API store, fills in `data/printify.csv` and redeploys. Then open each product in Printify to check the print placement. Or create them by hand and put each Printify product id in `data/printify.csv` (not secret). If a product comes in several colors, put the color name in `printify_color`. Products without an id can't be checked out.
+6. Run **Actions → Deploy site to GitHub Pages → Run workflow**. It deploys the worker, connects the Stripe webhook, and turns the Checkout button on. Visit `https://meme-critter-checkout.<your-subdomain>.workers.dev/health` to see anything still missing.
+7. Buy something with Stripe's test card `4242 4242 4242 4242`, then check the payment in Stripe. Happy? Swap `STRIPE_SECRET_KEY` to the live key and run the workflow again.
+
+Settings such as shipping countries (`SHIP_COUNTRIES`, US only by default), auto-sending orders to production and Stripe Tax live in `worker/wrangler.toml`.
+
+## Before launch
+
+1. **Discount code:** the code lives in the page's JavaScript, so a savvy visitor could find it and skip the game. The worker creates the `CRITTER10` coupon in Stripe automatically.
+2. **Sales tax:** turn on Stripe Tax in the Stripe dashboard, then set `STRIPE_AUTOMATIC_TAX = "true"` in `worker/wrangler.toml`.
+3. **Reviews:** the three reviews are labelled samples. Replace them with real customer reviews (fake reviews break FTC rules).
+4. **Newsletter:** hook the signup form up to an email tool (e.g. Mailchimp, Klaviyo).
