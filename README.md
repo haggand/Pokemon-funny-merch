@@ -9,6 +9,7 @@ All characters (Blorbo, Sparky Toast, Derp Duck, Grumpus, Floppy Fish, Ghosty) a
 - `data/products.csv` is the catalog. Edit it in any spreadsheet app (name, type, critter, color, slogan, price, sale price, badge, description).
 - `python3 build.py` draws an SVG mock-up for each product and writes `site/index.html` with the catalog baked in. No dependencies beyond Python 3.
 - `src/index.template.html` holds the page layout, styles and JavaScript (cart, quick view, game).
+- `print-files/` gets print-ready artwork for each product (transparent SVG, 12 in wide for chest prints, 4 in for leg prints) to upload to a print-on-demand service. The designs follow Printful/Printify/Threadless DTG rules: one bold graphic, solid colors, no gradients or see-through areas, thick lines and big text.
 - `site/` is the finished website. Open `site/index.html` in a browser to preview.
 
 Valid `type` values: `tee`, `hoodie`, `sweatpants`, `shorts`. Valid `critter` values: `blorbo`, `toast`, `duck`, `rock`, `fish`, `ghost`.

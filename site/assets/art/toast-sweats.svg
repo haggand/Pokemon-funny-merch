@@ -2,8 +2,7 @@
 <ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
 <path d="M84 26 H216 L230 268 H166 L150 112 L134 268 H70 Z" fill="#fde68a" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
 <path d="M84 26 H216 V48 H84 Z" fill="#000" opacity=".12"/><path d="M144 48 q6 22 0 30 M156 48 q-6 22 0 30" fill="none" stroke="#fff" stroke-width="3"/><path d="M72 246 H132 M168 246 H228" stroke="#1f1235" stroke-width="4" opacity=".35"/>
-<g transform="translate(112 96)"><polygon points="25.0,0.0 19.3,5.2 21.7,12.5 14.1,14.1 12.5,21.7 5.2,19.3 0.0,25.0 -5.2,19.3 -12.5,21.7 -14.1,14.1 -21.7,12.5 -19.3,5.2 -25.0,0.0 -19.3,-5.2 -21.7,-12.5 -14.1,-14.1 -12.5,-21.7 -5.2,-19.3 -0.0,-25.0 5.2,-19.3 12.5,-21.7 14.1,-14.1 21.7,-12.5 19.3,-5.2" fill="#3ec5ff" stroke="#1f1235" stroke-width="3" stroke-linejoin="round"/></g>
-<g transform="translate(112 95) scale(0.36)">
+<g transform="translate(86.0 62) scale(0.52)"><g transform="translate(50 50) scale(0.9)">
 <path d="M-34 46 V-10 q-12 -4 -12 -18 q0 -22 46 -22 q46 0 46 22 q0 14 -12 18 V46 Z" fill="#b45309" stroke="#1f1235" stroke-width="4" stroke-linejoin="round"/>
 <path d="M-26 40 V-14 q-10 -2 -10 -12 q0 -16 36 -16 q36 0 36 16 q0 10 -10 12 V40 Z" fill="#fcd34d"/>
 <circle cx="-12" cy="2" r="9" fill="#fff" stroke="#1f1235" stroke-width="3"/><circle cx="12" cy="2" r="9" fill="#fff" stroke="#1f1235" stroke-width="3"/>
@@ -11,9 +10,5 @@
 <circle cx="-22" cy="18" r="6" fill="#ef4444"/><circle cx="22" cy="18" r="6" fill="#ef4444"/>
 <ellipse cx="0" cy="22" rx="7" ry="9" fill="#1f1235"/>
 <path d="M40 -40 l-10 18 h10 l-12 22" fill="none" stroke="#facc15" stroke-width="5" stroke-linejoin="round"/>
-<path d="M-44 -30 l-6 10 h6 l-7 12" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round"/></g>
-<path d="M134 67 Q134 72 139 72 Q134 72 134 77 Q134 72 129 72 Q134 72 134 67 Z" fill="#fff" stroke="#1f1235" stroke-width="2" stroke-linejoin="round"/>
-<text transform="translate(194 170) rotate(-92)" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="26"
- fill="#3ec5ff" stroke="#1f1235" stroke-width="5" stroke-linejoin="round" paint-order="stroke">TOASTY</text>
-<path d="M186 87 Q186 92 191 92 Q186 92 186 97 Q186 92 181 92 Q186 92 186 87 Z" fill="#ffd23f" stroke="#1f1235" stroke-width="2" stroke-linejoin="round"/>
+<path d="M-44 -30 l-6 10 h6 l-7 12" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round"/></g><text transform="translate(35.6 205) rotate(90)" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="40" fill="#1f1235">TOASTY</text></g>
 </svg>

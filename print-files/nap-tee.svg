@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230" width="12in" height="13.80in"><text x="100" y="34" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="33.0" fill="#1f1235">I CHOOSE</text>
+<g transform="translate(100 128) scale(1.45)">
+<ellipse cx="0" cy="8" rx="46" ry="38" fill="#c084fc" stroke="#1f1235" stroke-width="4"/>
+<ellipse cx="-14" cy="20" rx="20" ry="10" fill="#e9d5ff" opacity=".7"/>
+<path d="M-24 2 q8 7 16 0 M8 2 q8 7 16 0" fill="none" stroke="#1f1235" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="-28" cy="14" rx="6" ry="4" fill="#f472b6"/><ellipse cx="28" cy="14" rx="6" ry="4" fill="#f472b6"/>
+<path d="M-6 20 q6 5 12 0" fill="none" stroke="#1f1235" stroke-width="3" stroke-linecap="round"/>
+<text x="30" y="-30" font-family="Arial Black,Arial" font-weight="900" font-size="18" fill="#1f1235">z</text>
+<text x="40" y="-42" font-family="Arial Black,Arial" font-weight="900" font-size="13" fill="#1f1235">z</text></g>
+<text x="100" y="226" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="33.0" fill="#1f1235">NAPS</text></svg>

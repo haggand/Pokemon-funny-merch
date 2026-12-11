@@ -9,7 +9,6 @@ All critters below are original doodles made for this shop.
 """
 import csv
 import html
-import math
 import json
 from pathlib import Path
 
@@ -97,7 +96,6 @@ GARMENTS = {
         "label": "T-Shirt",
         "shape": "M95 42 L122 30 Q150 52 178 30 L205 42 L262 84 L236 122 L212 106 L212 272 L88 272 L88 106 L64 122 L38 84 Z",
         "extra": f'<path d="M122 30 Q150 52 178 30" fill="none" stroke="{INK}" stroke-width="5" opacity=".35"/>',
-        "print": (150, 140, 0.7), "text_y": 222, "text_w": 112,
     },
     "hoodie": {
         "label": "Hoodie",
@@ -105,7 +103,6 @@ GARMENTS = {
         "extra": f'<path d="M118 52 Q150 80 182 52" fill="none" stroke="{INK}" stroke-width="5" opacity=".35"/>'
                  f'<path d="M136 64 v34 M164 64 v34" stroke="{INK}" stroke-width="3" opacity=".45"/>'
                  f'<path d="M108 222 H192 L182 262 H118 Z" fill="none" stroke="{INK}" stroke-width="4" opacity=".35"/>',
-        "print": (150, 140, 0.62), "text_y": 208, "text_w": 116,
     },
     "sweatpants": {
         "label": "Sweatpants",
@@ -113,14 +110,12 @@ GARMENTS = {
         "extra": f'<path d="M84 26 H216 V48 H84 Z" fill="#000" opacity=".12"/>'
                  f'<path d="M144 48 q6 22 0 30 M156 48 q-6 22 0 30" fill="none" stroke="#fff" stroke-width="3"/>'
                  f'<path d="M72 246 H132 M168 246 H228" stroke="{INK}" stroke-width="4" opacity=".35"/>',
-        "print": (110, 120, 0.42), "text_y": 196, "text_x": 108, "text_size": 13, "text_w": 54,
     },
     "shorts": {
         "label": "Shorts",
         "shape": "M70 50 H230 L250 200 H166 L150 120 L134 200 H50 Z",
         "extra": f'<path d="M70 50 H230 V72 H70 Z" fill="#000" opacity=".12"/>'
                  f'<path d="M144 72 q6 18 0 26 M156 72 q-6 18 0 26" fill="none" stroke="#fff" stroke-width="3"/>',
-        "print": (104, 128, 0.44), "text_y": 184, "text_x": 104, "text_size": 13, "text_w": 58,
     },
 }
 
@@ -131,28 +126,17 @@ def critter_svg(key, size=120):
             f'{CRITTERS[key]["svg"]}</svg>')
 
 
-# Bold accent that pops against each critter (used for the burst behind it).
-ACCENT = {"blorbo": "#ffd23f", "toast": "#3ec5ff", "duck": "#ff5fa2",
-          "rock": "#ff8a3d", "fish": "#8b5cf6", "ghost": "#ff5fa2"}
+# ---------------------------------------------------------------- print designs
+# Print-friendly rules (Printful / Printify / Threadless DTG guides):
+# one bold graphic, few solid colors, no gradients or transparency,
+# lines thicker than ~2pt and text no smaller than ~0.25in at print size.
+
+FONT = 'font-family="Arial Black,Arial" font-weight="900"'
 
 
 def fit(text, width, cap):
     """Font size so `text` in Arial Black (~0.72em per glyph) fits `width`."""
     return round(min(cap, width / (0.72 * max(len(text), 1))), 1)
-
-
-def burst(r, color, points=14):
-    pts = []
-    for i in range(points * 2):
-        rad = r if i % 2 == 0 else r * 0.8
-        a = math.pi * i / points
-        pts.append(f"{rad * math.cos(a):.1f},{rad * math.sin(a):.1f}")
-    return f'<polygon points="{" ".join(pts)}" fill="{color}" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>'
-
-
-def sparkle(x, y, r=7, fill="#fff"):
-    return (f'<path d="M{x} {y - r} Q{x} {y} {x + r} {y} Q{x} {y} {x} {y + r} Q{x} {y} {x - r} {y} Q{x} {y} {x} {y - r} Z" '
-            f'fill="{fill}" stroke="{INK}" stroke-width="2" stroke-linejoin="round"/>')
 
 
 def split_lines(text, max_one_line=11):
@@ -164,60 +148,65 @@ def split_lines(text, max_one_line=11):
     return [" ".join(words[:best]), " ".join(words[best:])]
 
 
-def ribbon(cx, cy, w, text, tilt=-4, cap=16, max_one_line=11):
-    """Ink banner with folded tails and a yellow slogan (one or two lines)."""
-    lines = split_lines(text, max_one_line)
-    size = fit(max(lines, key=len), w - 12, cap)
-    h = size * 1.15 * len(lines) + 10
-    hw, hh, t = w / 2, h / 2, 13
-    first = -size * 1.15 * (len(lines) - 1) / 2 + size * 0.36
-    spans = "".join(f'<tspan x="0" y="{first + i * size * 1.15:.1f}">{html.escape(l)}</tspan>' for i, l in enumerate(lines))
-    return f"""<g transform="translate({cx} {cy}) rotate({tilt})">
-<path d="M{-hw + 6} {-hh + 7} H{-hw - t} l7 {hh} l-7 {hh} H{-hw + 6} Z M{hw - 6} {-hh + 7} H{hw + t} l-7 {hh} l7 {hh} H{hw - 6} Z" fill="#5b21b6" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/>
-<rect x="{-hw}" y="{-hh}" width="{w}" height="{h:.1f}" rx="3" fill="{INK}"/>
-<text text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="{size}" fill="#ffd23f">{spans}</text>
-</g>"""
+def chest_design(p):
+    """Center-chest artwork in a 200 x 230 box: slogan, big critter, slogan."""
+    lines = [html.escape(l) for l in split_lines(p["slogan"])]
+    top, bottom = (lines[0], lines[1]) if len(lines) == 2 else ("", lines[0])
+    size = min(fit(top, 190, 34) if top else 34, fit(bottom, 190, 34))
+    out = []
+    if top:
+        out.append(f'<text x="100" y="34" text-anchor="middle" {FONT} font-size="{size}" fill="{INK}">{top}</text>')
+    cy = 128 if top else 100
+    out.append(f'<g transform="translate(100 {cy}) scale(1.45)">{CRITTERS[p["critterKey"]]["svg"]}</g>')
+    out.append(f'<text x="100" y="{cy + 98}" text-anchor="middle" {FONT} font-size="{size}" fill="{INK}">{bottom}</text>')
+    return "\n".join(out), (200, 230 if top else 210)
 
 
-def chest_print(p, cx, cy, scale, ribbon_y, ribbon_w):
-    accent = ACCENT[p["critterKey"]]
-    return f"""<g transform="translate({cx} {cy})">{burst(44, accent)}</g>
-{sparkle(cx - 46, cy - 38)}{sparkle(cx + 44, cy - 30, 5, "#ffd23f")}{sparkle(cx + 40, cy + 30, 6)}
-<g transform="translate({cx} {cy - 3}) scale({scale})">{CRITTERS[p['critterKey']]['svg']}</g>
-{ribbon(cx, ribbon_y, ribbon_w, p['slogan'])}
-<text x="{cx}" y="{ribbon_y + 36}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="7" letter-spacing="2" fill="{INK}" opacity=".6">EST. 2026</text>"""
+def leg_design(p, vertical):
+    """Thigh artwork in a 100 x 220 box: critter with the slogan running down the leg."""
+    slogan = html.escape(p["slogan"])
+    crit = f'<g transform="translate(50 50) scale(0.9)">{CRITTERS[p["critterKey"]]["svg"]}</g>'
+    if vertical:
+        size = fit(p["slogan"], 190, 40)
+        txt = (f'<text transform="translate({50 - size * 0.36:.1f} 205) rotate(90)" text-anchor="middle" {FONT} '
+               f'font-size="{size}" fill="{INK}">{slogan}</text>')
+        return crit + txt, (100, 310)
+    lines = [html.escape(l) for l in split_lines(p["slogan"], 6)]
+    size = fit(max(lines, key=len), 96, 24)
+    txt = "".join(f'<text x="50" y="{118 + i * size * 1.1:.1f}" text-anchor="middle" {FONT} font-size="{size}" fill="{INK}">{l}</text>'
+                  for i, l in enumerate(lines))
+    return crit + txt, (100, 150)
 
 
-def leg_print(p, cx, cy, scale):
-    accent = ACCENT[p["critterKey"]]
-    return f"""<g transform="translate({cx} {cy})">{burst(25, accent, 12)}</g>
-<g transform="translate({cx} {cy - 1}) scale({scale})">{CRITTERS[p['critterKey']]['svg']}</g>
-{sparkle(cx + 22, cy - 24, 5)}"""
+def design(p):
+    if p["type"] in ("tee", "hoodie"):
+        return chest_design(p)
+    return leg_design(p, vertical=p["type"] == "sweatpants")
+
+
+# Where the artwork sits on each garment mock-up: (x, y, scale) of the box's top-left.
+PLACEMENT = {"tee": (150, 74, 0.56), "hoodie": (150, 82, 0.52),
+             "sweatpants": (112, 62, 0.52), "shorts": (104, 84, 0.52)}
 
 
 def product_svg(p):
     g = GARMENTS[p["type"]]
-    kind = p["type"]
-    slogan = html.escape(p["slogan"])
-    accent = ACCENT[p["critterKey"]]
-    if kind == "tee":
-        art = chest_print(p, 150, 124, 0.62, 192, 100)
-    elif kind == "hoodie":
-        art = chest_print(p, 150, 126, 0.56, 186, 104)
-    elif kind == "sweatpants":
-        size = fit(p["slogan"], 140, 26)
-        art = leg_print(p, 112, 96, 0.36) + f"""
-<text transform="translate(194 170) rotate(-92)" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="{size}"
- fill="{accent}" stroke="{INK}" stroke-width="5" stroke-linejoin="round" paint-order="stroke">{slogan}</text>
-{sparkle(186, 92, 5, "#ffd23f")}"""
-    else:  # shorts
-        art = leg_print(p, 104, 120, 0.36) + ribbon(196, 148, 60, p['slogan'], tilt=-10, cap=14, max_one_line=6)
+    art, (w, _) = design(p)
+    cx, y, s = PLACEMENT[p["type"]]
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="{html.escape(p['name'])}">
 <ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
 <path d="{g['shape']}" fill="{p['color']}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
 {g['extra']}
-{art}
+<g transform="translate({cx - w * s / 2:.1f} {y}) scale({s})">{art}</g>
 </svg>"""
+
+
+def print_file_svg(p):
+    """Print-ready artwork: transparent background, 12in wide (chest) or 4in wide (leg)."""
+    art, (w, h) = design(p)
+    inches = 12 if p["type"] in ("tee", "hoodie") else 4
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
+            f'width="{inches}in" height="{inches * h / w:.2f}in">{art}</svg>')
 
 
 def load_products():
@@ -249,8 +238,11 @@ def load_products():
 def main():
     ART.mkdir(parents=True, exist_ok=True)
     products = load_products()
+    prints = ROOT / "print-files"
+    prints.mkdir(exist_ok=True)
     for p in products:
         (ART / f"{p['id']}.svg").write_text(product_svg(p), encoding="utf-8")
+        (prints / f"{p['id']}.svg").write_text(print_file_svg(p), encoding="utf-8")
     for key in CRITTERS:
         (ART / f"critter-{key}.svg").write_text(critter_svg(key), encoding="utf-8")
     (SITE / "favicon.svg").write_text(critter_svg("blorbo", 64), encoding="utf-8")
