@@ -16,12 +16,56 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      # Checkout turns on once these repository secrets exist
+      # (Settings -> Secrets and variables -> Actions). See README "Taking real orders".
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      # 1. Build once to write worker/catalog.json (prices + Printify ids).
       - run: python3 build.py
+
+      # 2. Deploy the checkout worker (Stripe + Printify) to Cloudflare.
+      - name: Deploy checkout worker
+        id: worker
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.STRIPE_SECRET_KEY != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          wranglerVersion: "4"
+          secrets: |
+            STRIPE_SECRET_KEY
+            PRINTIFY_API_TOKEN
+            PRINTIFY_SHOP_ID
+        env:
+          PRINTIFY_API_TOKEN: ${{ secrets.PRINTIFY_API_TOKEN }}
+          PRINTIFY_SHOP_ID: ${{ secrets.PRINTIFY_SHOP_ID }}
+
+      # 3. Point Stripe's "order paid" webhook at the worker (only creates it once).
+      - name: Connect Stripe webhook
+        if: steps.worker.outputs.deployment-url != ''
+        run: python3 tools/stripe_webhook.py "${{ steps.worker.outputs.deployment-url }}/stripe-webhook"
+
+      # 4. Rebuild the page with the worker's address so the Checkout button goes live.
+      - name: Build site
+        run: python3 build.py
+        env:
+          CHECKOUT_API_URL: ${{ steps.worker.outputs.deployment-url || vars.CHECKOUT_API_URL }}
+      - name: Checkout status
+        run: |
+          if grep -q 'const CHECKOUT_URL = "";' site/index.html; then
+            echo "::warning::Checkout is OFF (add the Stripe + Cloudflare secrets to turn it on)."
+          else
+            echo "Checkout is ON: $(grep -o 'const CHECKOUT_URL = "[^"]*"' site/index.html)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

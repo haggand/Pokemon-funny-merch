@@ -1,0 +1,21 @@
+# Cloudflare Worker that runs checkout (Stripe) and order fulfilment (Printify).
+# Deployed by .github/workflows/pages.yml. Secrets are set by that workflow
+# from GitHub repository secrets, never stored here.
+name = "meme-critter-checkout"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[vars]
+# Sites allowed to start a checkout (comma separated, no trailing slash).
+ALLOWED_ORIGINS = "https://memecrittermart.com,https://www.memecrittermart.com,https://haggand.github.io"
+# Where shoppers return after paying if the page didn't say.
+SITE_URL = "https://memecrittermart.com/"
+# Countries you ship to (two-letter codes, comma separated), e.g. "US,CA,GB".
+SHIP_COUNTRIES = "US"
+# "false" leaves new orders on hold in Printify so you can approve each one by hand.
+SEND_TO_PRODUCTION = "true"
+# Stripe test payments only check the Printify mapping. "true" places real Printify orders for them too.
+PRINTIFY_ORDERS_IN_TEST_MODE = "false"
+# "true" once you've turned on Stripe Tax in your Stripe dashboard.
+STRIPE_AUTOMATIC_TAX = "false"
