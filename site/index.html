@@ -258,7 +258,7 @@ footer .fine{opacity:.6;margin-top:24px}
 
 <header><div class="wrap nav">
   <a class="logo" href="#top" id="logo"><span id="logoArt"></span>Meme Critter <b>Mart</b></a>
-  <nav><a href="#drop">🔥 Drop</a><a href="#shop">Shop</a><a href="#vault">Vault</a><a href="#game">Win 10% off</a><a href="#reviews">Why us</a><a href="#faq">FAQ</a></nav>
+  <nav><a href="#shop">Shop</a><a href="#drop">🔥 Drop</a><a href="#vault">Vault</a><a href="#game">Win 10% off</a><a href="#reviews">Why us</a><a href="#faq">FAQ</a></nav>
   <button class="btn small cart-btn" id="openCart" aria-label="Open cart">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
 </div></header>
 
@@ -280,6 +280,14 @@ footer .fine{opacity:.6;margin-top:24px}
   </div>
 </div></section>
 
+<section id="shop"><div class="wrap">
+  <div class="sec-head">
+    <div><h2>Fresh critter drip 🔥</h2><p>12 goofy designs. Pick a size, add to cart, done.</p></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
 <section id="drop" class="drop-sec" hidden><div class="wrap">
   <div class="drop-head">
     <div>
@@ -298,14 +306,6 @@ footer .fine{opacity:.6;margin-top:24px}
     </div>
   </div>
   <div class="grid" id="dropGrid"></div>
-</div></section>
-
-<section id="shop"><div class="wrap">
-  <div class="sec-head">
-    <div><h2>Fresh critter drip 🔥</h2><p>12 goofy designs. Pick a size, add to cart, done.</p></div>
-    <div class="chips" id="chips"></div>
-  </div>
-  <div class="grid" id="grid"></div>
 </div></section>
 
 <section id="vault" class="vault"><div class="wrap">
@@ -430,7 +430,7 @@ const PRODUCTS = [
   "typeLabel": "T-Shirt",
   "critter": "Sparky Toast",
   "critterKey": "toast",
-  "color": "#fff3b0",
+  "color": "#f3ead8",
   "slogan": "SHOCKED & TOASTED",
   "price": 26.0,
   "compareAt": 32.0,
@@ -474,7 +474,7 @@ const PRODUCTS = [
   "typeLabel": "T-Shirt",
   "critter": "Grumpus",
   "critterKey": "rock",
-  "color": "#d9f99d",
+  "color": "#b5dcc6",
   "slogan": "MOOD: ROCK BOTTOM",
   "price": 26.0,
   "compareAt": null,
@@ -496,7 +496,7 @@ const PRODUCTS = [
   "typeLabel": "Hoodie",
   "critter": "Ghosty",
   "critterKey": "ghost",
-  "color": "#c4b5fd",
+  "color": "#c6dcef",
   "slogan": "STAY IN. BOO.",
   "price": 52.0,
   "compareAt": 62.0,
@@ -562,9 +562,9 @@ const PRODUCTS = [
   "typeLabel": "Sweatpants",
   "critter": "Sparky Toast",
   "critterKey": "toast",
-  "color": "#fde68a",
+  "color": "#f6c7a9",
   "slogan": "TOASTY",
-  "price": 48.0,
+  "price": 58.0,
   "compareAt": null,
   "badge": "New",
   "description": "Keep your legs as warm as a freshly zapped slice of bread. Tapered with cuffs.",
@@ -584,10 +584,10 @@ const PRODUCTS = [
   "typeLabel": "Sweatpants",
   "critter": "Ghosty",
   "critterKey": "ghost",
-  "color": "#ddd6fe",
+  "color": "#aab9dd",
   "slogan": "HAUNTED",
-  "price": 48.0,
-  "compareAt": 56.0,
+  "price": 58.0,
+  "compareAt": 66.0,
   "badge": "Sale",
   "description": "Ghosty lives in these now. Fleece-lined joggers with deep pockets.",
   "image": "assets/art/ghost-sweats.svg",
@@ -606,9 +606,9 @@ const PRODUCTS = [
   "typeLabel": "Sweatpants",
   "critter": "Grumpus",
   "critterKey": "rock",
-  "color": "#bbf7d0",
+  "color": "#efe6d2",
   "slogan": "UNBOTHERED",
-  "price": 48.0,
+  "price": 58.0,
   "compareAt": null,
   "badge": null,
   "description": "Grumpus approved. Relaxed fit, drawstring waist, zero motivation.",
@@ -628,9 +628,9 @@ const PRODUCTS = [
   "typeLabel": "Shorts",
   "critter": "Floppy Fish",
   "critterKey": "fish",
-  "color": "#a5f3fc",
+  "color": "#aab9dd",
   "slogan": "SPLASH ZONE",
-  "price": 36.0,
+  "price": 44.0,
   "compareAt": null,
   "badge": "Bestseller",
   "description": "Floppy Fish's summer flop collection. Quick-dry, 7 inch inseam.",
@@ -650,10 +650,10 @@ const PRODUCTS = [
   "typeLabel": "Shorts",
   "critter": "Derp Duck",
   "critterKey": "duck",
-  "color": "#fef08a",
+  "color": "#f6c7a9",
   "slogan": "???",
-  "price": 36.0,
-  "compareAt": 42.0,
+  "price": 44.0,
+  "compareAt": 50.0,
   "badge": "Sale",
   "description": "Derp Duck forgot what pants are. Lightweight cotton shorts with pockets.",
   "image": "assets/art/duck-shorts.svg",

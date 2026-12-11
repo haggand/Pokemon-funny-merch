@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="Mood: Rock Bottom Tee">
 <ellipse cx="150" cy="286" rx="110" ry="9" fill="#000" opacity=".08"/>
-<path d="M95 42 L122 30 Q150 52 178 30 L205 42 L262 84 L236 122 L212 106 L212 272 L88 272 L88 106 L64 122 L38 84 Z" fill="#d9f99d" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
+<path d="M95 42 L122 30 Q150 52 178 30 L205 42 L262 84 L236 122 L212 106 L212 272 L88 272 L88 106 L64 122 L38 84 Z" fill="#b5dcc6" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
 
 <path d="M95 42 L122 30 Q150 52 178 30 L205 42 L262 84 L236 122 L212 106 L212 272 L88 272 L88 106 L64 122 L38 84 Z" fill="none" stroke="#1f1235" stroke-width="5" stroke-linejoin="round"/>
 <path d="M122 30 Q150 52 178 30" fill="none" stroke="#1f1235" stroke-width="5" opacity=".35"/>

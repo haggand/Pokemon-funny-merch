@@ -13,6 +13,10 @@ on:
         description: "Dry run only: blank:provider pairs to inspect, e.g. 12882:217"
         type: string
         default: ""
+      search:
+        description: "Only search Printify's catalog for pastel sweatpants/shorts (creates nothing)"
+        type: boolean
+        default: false
       dry_run:
         description: "Only show what would be created"
         type: boolean
@@ -45,7 +49,11 @@ jobs:
           id="${PRINTIFY_SHOP_ID_SECRET:-$(python3 tools/printify_shop.py)}"
           echo "Using Printify shop $id"
           echo "PRINTIFY_SHOP_ID=$id" >> "$GITHUB_ENV"
+      - name: Search catalog for pastel garments
+        if: ${{ inputs.search }}
+        run: python3 tools/printify_catalog_search.py sweatpants shorts
       - name: Render print PNGs (300 DPI)
+        if: ${{ !inputs.search }}
         run: |
           python3 build.py
           npm install --no-save playwright@1
@@ -60,11 +68,12 @@ jobs:
           PNG_DIR: ${{ runner.temp }}/png
         run: python3 tools/printify_explore.py
       - name: Create products in Printify
+        if: ${{ !inputs.search }}
         env:
           REDO_PRODUCTS: ${{ inputs.redo }}
         run: python3 tools/printify_setup.py "$RUNNER_TEMP/png" ${{ inputs.dry_run && '--dry-run' || '' }}
       - name: Save product ids and redeploy
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && !inputs.search }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -73,6 +82,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/printify.csv
           git commit -m "Link products to Printify"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
           # Only main deploys the live site; on a branch the ids ride along in its pull request.
           if [ "${GITHUB_REF_NAME}" = "main" ]; then gh workflow run pages.yml --ref main; fi

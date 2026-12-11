@@ -211,7 +211,8 @@ def sleeve_design(text):
 
 def wrist_design(text):
     """Embroidered cuff tag, in a 60 x 90 box (2 x 3 in): two short centered lines."""
-    lines = [html.escape(l) for l in split_lines(text, 8)]
+    parts = [x.strip() for x in text.split("·") if x.strip()]
+    lines = [html.escape(l) for l in (parts if len(parts) > 1 else split_lines(text, 8))]
     size = min(fit(l, 56, 14) for l in lines)
     top = 45 - (len(lines) - 1) * size * 0.6 + size * 0.36
     return "".join(f'<text x="30" y="{top + i * size * 1.2:.1f}" text-anchor="middle" {FONT} font-size="{size}" '
