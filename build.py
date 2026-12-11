@@ -25,7 +25,7 @@ CRITTERS = {
         "name": "Blorbo",
         "svg": f"""
 <ellipse cx="0" cy="8" rx="46" ry="38" fill="#c084fc" stroke="{INK}" stroke-width="4"/>
-<ellipse cx="-14" cy="20" rx="20" ry="10" fill="#e9d5ff" opacity=".7"/>
+<ellipse cx="-14" cy="20" rx="20" ry="10" fill="#dcb8fd"/>
 <path d="M-24 2 q8 7 16 0 M8 2 q8 7 16 0" fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>
 <ellipse cx="-28" cy="14" rx="6" ry="4" fill="#f472b6"/><ellipse cx="28" cy="14" rx="6" ry="4" fill="#f472b6"/>
 <path d="M-6 20 q6 5 12 0" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round"/>
@@ -64,7 +64,7 @@ CRITTERS = {
 <path d="M-24 -6 l16 6 M24 -6 l-16 6" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>
 <circle cx="-14" cy="6" r="4" fill="{INK}"/><circle cx="14" cy="6" r="4" fill="{INK}"/>
 <path d="M-14 28 q14 -12 28 0" fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>
-<path d="M30 -44 q8 -8 16 0 q-8 8 -16 0" fill="#60a5fa" opacity=".9"/>""",
+<path d="M30 -44 q8 -8 16 0 q-8 8 -16 0" fill="#60a5fa"/>""",
     },
     "fish": {
         "name": "Floppy Fish",
@@ -136,7 +136,7 @@ FONT = 'font-family="Arial Black,Arial" font-weight="900"'
 
 def fit(text, width, cap):
     """Font size so `text` in Arial Black (~0.72em per glyph) fits `width`."""
-    return round(min(cap, width / (0.72 * max(len(text), 1))), 1)
+    return round(min(cap, width / (0.8 * max(len(text), 1))), 1)
 
 
 def split_lines(text, max_one_line=11):

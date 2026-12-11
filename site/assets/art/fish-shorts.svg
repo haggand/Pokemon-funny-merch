@@ -9,5 +9,5 @@
 <circle cx="-22" cy="-6" r="11" fill="#fff" stroke="#1f1235" stroke-width="3"/><circle cx="-24" cy="-4" r="4" fill="#1f1235"/>
 <path d="M-40 10 q4 6 10 2" fill="none" stroke="#1f1235" stroke-width="3" stroke-linecap="round"/>
 <path d="M-4 4 q6 6 0 12 M8 4 q6 6 0 12" fill="none" stroke="#fde68a" stroke-width="3"/>
-<path d="M-46 -34 q4 6 0 10 M-36 -42 q4 6 0 10 M40 34 q-6 4 -10 0" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></g><text x="50" y="118.0" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="22.2" fill="#1f1235">SPLASH</text><text x="50" y="142.4" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="22.2" fill="#1f1235">ZONE</text></g>
+<path d="M-46 -34 q4 6 0 10 M-36 -42 q4 6 0 10 M40 34 q-6 4 -10 0" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></g><text x="50" y="118.0" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="20.0" fill="#1f1235">SPLASH</text><text x="50" y="140.0" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="20.0" fill="#1f1235">ZONE</text></g>
 </svg>
