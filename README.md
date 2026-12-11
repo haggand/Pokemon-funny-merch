@@ -63,7 +63,7 @@ Stripe **test** payments (keys starting `sk_test_`) only check the Printify prod
 
 1. **Stripe:** sign up at stripe.com, finish account activation (business details + bank account). Copy the **Secret key** from Developers → API keys (start with the test key).
 2. **Cloudflare (free):** sign up at cloudflare.com, open **Workers & Pages** once so it gives you a `workers.dev` subdomain. Create an API token at My Profile → API Tokens → *Edit Cloudflare Workers* template. Copy your **Account ID** from the Workers & Pages overview.
-3. **Printify:** add a payment method (Printify bills you per order). Add a store of type **API** (My stores → Add new store → API). In that store, create one product per row of `data/products.csv` using the files in `print-ready/`, enable sizes S–2XL, and note each product's id (the long id in the address bar). Create a token at Account → Connections → Personal access tokens (scopes: shops, products, orders). Your **shop id** is the number in the address bar when you open that store.
+3. **Printify:** add a payment method (Printify bills you per order). Add a store of type **API** (My stores → Add new store → API). Create a token at Account → Connections → Personal access tokens (scopes: shops, products, orders). Your **shop id** is the number in the address bar when you open that store.
 4. **GitHub secrets:** in this repo go to Settings → Secrets and variables → Actions → *New repository secret* and add:
 
    | Name | Value |
@@ -75,7 +75,7 @@ Stripe **test** payments (keys starting `sk_test_`) only check the Printify prod
    | `PRINTIFY_SHOP_ID` | Printify API store id |
 
    Never paste these keys into chat, code or the CSV files.
-5. **Product ids:** put each Printify product id in `data/printify.csv` (not secret). If a product comes in several colors, put the color name in `printify_color`. Products without an id can't be checked out.
+5. **Product ids:** easiest is **Actions → Create Printify products → Run workflow**. It uploads all designs, creates the products in your Printify API store, fills in `data/printify.csv` and redeploys. Then open each product in Printify to check the print placement. Or create them by hand and put each Printify product id in `data/printify.csv` (not secret). If a product comes in several colors, put the color name in `printify_color`. Products without an id can't be checked out.
 6. Run **Actions → Deploy site to GitHub Pages → Run workflow**. It deploys the worker, connects the Stripe webhook, and turns the Checkout button on. Visit `https://meme-critter-checkout.<your-subdomain>.workers.dev/health` to see anything still missing.
 7. Buy something with Stripe's test card `4242 4242 4242 4242`, then check the payment in Stripe. Happy? Swap `STRIPE_SECRET_KEY` to the live key and run the workflow again.
 
