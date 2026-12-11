@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
-// Renders print-files/*.svg to 300 DPI transparent PNGs (needs Node + Playwright): node tools/render_print_pngs.js
-const src=path.join(__dirname,'..','print-files'), out=process.argv[2]||path.join(__dirname,'..','print-files','png');fs.mkdirSync(out,{recursive:true});
+// Renders print-files/*.svg to 300 DPI transparent PNGs (needs Node + Playwright): node tools/render_print_pngs.js [out-dir] [svg-dir]
+const src=process.argv[3]||path.join(__dirname,'..','print-files'), out=process.argv[2]||path.join(__dirname,'..','print-files','png');fs.mkdirSync(out,{recursive:true});
 (async()=>{const b=await chromium.launch();
 for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.svg'))){
   let svg=fs.readFileSync(path.join(src,f),'utf8');

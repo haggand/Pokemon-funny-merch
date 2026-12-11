@@ -153,6 +153,9 @@ async function checkout(request, env, cors) {
     const qty = Math.floor(Number(it && it.qty));
     if (!p || !p.sizes.includes(it.size) || !(qty >= 1)) throw fail("Your cart has an item we don't sell anymore. Please remove it and try again.");
     if (!p.printifyProductId) throw fail(`${p.name} isn't available to order yet. Please remove it and try again.`);
+    const now = Date.now();
+    if (p.saleEnds && now >= Date.parse(p.saleEnds)) throw fail(`${p.name} was a limited drop and it's sold out now. Please remove it and try again.`);
+    if (p.saleOpens && now < Date.parse(p.saleOpens)) throw fail(`${p.name} isn't out yet. It drops soon!`);
     const q = Math.min(qty, MAX_QTY);
     subtotal += p.priceCents * q;
     lines.push({
