@@ -209,6 +209,15 @@ def sleeve_design(text):
             f'font-size="{size}" letter-spacing="1" fill="{INK}">{html.escape(text)}</text>'), (105, 180)
 
 
+def wrist_design(text):
+    """Embroidered cuff tag, in a 60 x 90 box (2 x 3 in): two short centered lines."""
+    lines = [html.escape(l) for l in split_lines(text, 8)]
+    size = min(fit(l, 56, 14) for l in lines)
+    top = 45 - (len(lines) - 1) * size * 0.6 + size * 0.36
+    return "".join(f'<text x="30" y="{top + i * size * 1.2:.1f}" text-anchor="middle" {FONT} font-size="{size}" '
+                   f'fill="{INK}">{l}</text>' for i, l in enumerate(lines)), (60, 90)
+
+
 def recolor(art, p):
     """Swap the outline/text ink, e.g. cream thread and print on a black garment."""
     return art.replace(INK, p["ink"]) if p.get("ink") else art
@@ -258,6 +267,9 @@ def product_svg(p, side="front"):
         art, (w, _) = design(p)
         cx, y, s = (EMBROIDERY_PLACEMENT if p.get("embroidered") else PLACEMENT)[p["type"]]
     art_sleeves = ""
+    if p.get("wrist") and side == "front":
+        # wearer's left cuff = viewer's right, near the bottom of that sleeve
+        art_sleeves = f'<g transform="translate(224 214) scale(0.38)">{recolor(wrist_design(p["backNote"])[0], p)}</g>'
     if p.get("sleeves") and side == "front":
         sl = recolor(sleeve_design(p["slogan"])[0], p)
         sr = recolor(sleeve_design(p["backNote"])[0], p)
@@ -349,6 +361,7 @@ def load_drops():
             "finish": r.get("finish", ""),
             "back": (r.get("back") or "").strip().lower() in ("yes", "true", "1"),
             "sleeves": (r.get("sleeves") or "").strip().lower() in ("yes", "true", "1"),
+            "wrist": (r.get("wrist") or "").strip().lower() in ("yes", "true", "1"),
             "backNote": (r.get("back_note") or "").strip(),
             "ink": (r.get("ink") or "").strip(),
             "imageBack": f"assets/art/{r['id']}-back.svg" if (r.get("back") or "").strip().lower() in ("yes", "true", "1") else None,
@@ -429,6 +442,11 @@ def main():
         folder = prints / "drops" / p["drop"] if p.get("drop") else prints
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f"{p['id']}.svg").write_text(print_file_svg(p), encoding="utf-8")
+        if p.get("wrist"):
+            art, (w, h) = wrist_design(p["backNote"])
+            (folder / f"{p['id']}-wrist.svg").write_text(
+                f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="2in" height="3in">{recolor(art, p)}</svg>',
+                encoding="utf-8")
         if p.get("sleeves"):
             for suffix, text in (("-sleeve-l", p["slogan"]), ("-sleeve-r", p["backNote"])):
                 art, (w, h) = sleeve_design(text)

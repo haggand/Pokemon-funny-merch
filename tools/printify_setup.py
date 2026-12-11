@@ -143,6 +143,12 @@ def placement(kind, variant):
     return pos, {"x": 0.72, "y": 0.3, "scale": 0.22, "angle": 0}
 
 
+def png_size(path):
+    """Width and height from a PNG header."""
+    head = Path(path).read_bytes()[16:24]
+    return int.from_bytes(head[:4], "big"), int.from_bytes(head[4:], "big")
+
+
 def pinned_choice(p):
     """A product row can pin its exact blank: blank_id, provider_id, garment_color, position
     (used by premium drops, e.g. stone-wash tees with embroidery)."""
@@ -204,11 +210,11 @@ def main():
         if (p.get("blank_id") or "").strip():
             bp, prov, color, variants, wanted = pinned_choice(p)
             bp["title"] = next((b["title"] for b in catalog if b["id"] == bp["id"]), bp["title"])
-            # First position gets <id>.png; others <id>-back.png / -sleeve-l.png / -sleeve-r.png.
+            # First position gets <id>.png; others <id>-back.png / -sleeve-l.png / -sleeve-r.png / -wrist.png.
             def suffix(i, pos):
                 if i == 0:
                     return ""
-                return "-back" if "back" in pos else "-sleeve-l" if "left_sleeve" in pos else "-sleeve-r" if "right_sleeve" in pos else "-" + pos
+                return "-back" if "back" in pos else "-sleeve-l" if "left_sleeve" in pos else "-sleeve-r" if "right_sleeve" in pos else "-wrist" if "wrist" in pos else "-" + pos
             areas = [(pos, suffix(i, pos),
                       {"x": 0.5, "y": 0.3, "scale": 0.9, "angle": 0} if "back" in pos else {"x": 0.5, "y": 0.5, "scale": 1, "angle": 0})
                      for i, pos in enumerate(wanted)]
@@ -231,8 +237,14 @@ def main():
                 row["printify_product_id"] = replacing.pop(p["id"])
             continue
         placeholders = []
+        boxes = {ph["position"]: (ph.get("width"), ph.get("height")) for ph in variants[0].get("placeholders", [])}
         for area, suffix, where in areas:
             png = png_dir / f"{p['id']}{suffix}.png"
+            # Printify's scale is relative to the area's width: shrink tall art so it fits the height too.
+            aw, ah = boxes.get(area, (None, None))
+            if aw and ah and where.get("scale", 1) >= 1:
+                iw, ih = png_size(png)
+                where = {**where, "scale": round(min(1, (ah / aw) / (ih / iw)), 3)}
             upload = call("POST", "/uploads/images.json",
                           {"file_name": png.name, "contents": base64.b64encode(png.read_bytes()).decode()})
             placeholders.append({"position": area, "images": [{"id": upload["id"], **where}]})
