@@ -1,0 +1,5 @@
+{
+  "_help": "signup_action: the form URL from your email tool (Kit, Mailchimp, Buttondown...). signup_field: the name of its email field. Leave signup_action empty and signups are only celebrated on screen, not saved.",
+  "signup_action": "",
+  "signup_field": "email_address"
+}

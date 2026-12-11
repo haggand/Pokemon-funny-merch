@@ -235,14 +235,51 @@ def load_products():
     return products
 
 
+def load_drops():
+    """Monthly limited drops: data/drops.csv (one row per drop) + data/drop-products.csv.
+
+    The page works out from the dates whether a drop is upcoming, live or in the Vault,
+    so a drop starts and ends on its own without a rebuild.
+    """
+    with open(ROOT / "data" / "drops.csv", newline="", encoding="utf-8") as f:
+        drops = [{
+            "id": r["id"], "name": r["name"], "tagline": r["tagline"],
+            "starts": r["starts"], "ends": r["ends"],
+            "earlyHours": float(r["early_hours"] or 0), "earlyCode": r["early_code"].strip().upper(),
+            "accent": r["accent"] or "#a5b4fc",
+        } for r in csv.DictReader(f)]
+    ids = {d["id"] for d in drops}
+    with open(ROOT / "data" / "drop-products.csv", newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    products = []
+    for r in rows:
+        if r["drop"] not in ids:
+            raise SystemExit(f"Drop product {r['id']} points at unknown drop {r['drop']}")
+        if r["type"] not in GARMENTS or r["critter"] not in CRITTERS:
+            raise SystemExit(f"Unknown type/critter in drop row {r['id']}")
+        products.append({
+            "id": r["id"], "drop": r["drop"], "name": r["name"], "type": r["type"],
+            "typeLabel": GARMENTS[r["type"]]["label"],
+            "critter": CRITTERS[r["critter"]]["name"], "critterKey": r["critter"],
+            "color": r["color"], "slogan": r["slogan"], "price": float(r["price"]),
+            "compareAt": None, "badge": "Limited", "description": r["description"],
+            "image": f"assets/art/{r['id']}.svg", "sizes": ["S", "M", "L", "XL", "2XL"],
+        })
+    return drops, products
+
+
 def main():
     ART.mkdir(parents=True, exist_ok=True)
-    products = load_products()
+    drops, drop_products = load_drops()
+    products = load_products() + drop_products
+    settings = json.loads((ROOT / "data" / "settings.json").read_text(encoding="utf-8"))
     prints = ROOT / "print-files"
     prints.mkdir(exist_ok=True)
     for p in products:
         (ART / f"{p['id']}.svg").write_text(product_svg(p), encoding="utf-8")
-        (prints / f"{p['id']}.svg").write_text(print_file_svg(p), encoding="utf-8")
+        folder = prints / "drops" / p["drop"] if p.get("drop") else prints
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{p['id']}.svg").write_text(print_file_svg(p), encoding="utf-8")
     for key in CRITTERS:
         (ART / f"critter-{key}.svg").write_text(critter_svg(key), encoding="utf-8")
     (SITE / "favicon.svg").write_text(critter_svg("blorbo", 64), encoding="utf-8")
@@ -252,9 +289,13 @@ def main():
     page = (template
             .replace("/*__PRODUCTS__*/[]", json.dumps(products, indent=1))
             .replace("/*__CRITTERS__*/{}", json.dumps(critters))
-            .replace("__PRODUCT_COUNT__", str(len(products))))
+            .replace("/*__DROPS__*/[]", json.dumps(drops, indent=1))
+            .replace("/*__SIGNUP__*/{}", json.dumps({"action": settings.get("signup_action", ""),
+                                                      "field": settings.get("signup_field", "email")}))
+            .replace("__PRODUCT_COUNT__", str(len(products) - len(drop_products))))
     (SITE / "index.html").write_text(page, encoding="utf-8")
-    print(f"Built {len(products)} products -> {SITE / 'index.html'}")
+    print(f"Built {len(products) - len(drop_products)} products + {len(drop_products)} drop items "
+          f"in {len(drops)} drop(s) -> {SITE / 'index.html'}")
 
 
 if __name__ == "__main__":
