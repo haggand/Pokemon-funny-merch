@@ -246,8 +246,8 @@ footer .fine{opacity:.6;margin-top:24px}
 <body>
 
 <div class="announce" aria-label="Announcements"><div class="track">
-  <span>🔥 New limited drop every month</span><span>🚚 Free shipping on orders over $60</span><span>🎮 Play Critter Catch, win 10% off</span><span>↩️ 30-day no-drama returns</span><span>🧵 Printed on demand, made to order</span>
-  <span>🔥 New limited drop every month</span><span>🚚 Free shipping on orders over $60</span><span>🎮 Play Critter Catch, win 10% off</span><span>↩️ 30-day no-drama returns</span><span>🧵 Printed on demand, made to order</span>
+  <span>🔥 New limited drop every month</span><span>🚚 Free shipping on orders over $60</span><span>🎮 Play Critter Catch, win 10% off</span><span>🔒 Secure checkout with Stripe</span><span>🧵 Printed on demand, made to order</span>
+  <span>🔥 New limited drop every month</span><span>🚚 Free shipping on orders over $60</span><span>🎮 Play Critter Catch, win 10% off</span><span>🔒 Secure checkout with Stripe</span><span>🧵 Printed on demand, made to order</span>
 </div></div>
 
 <header><div class="wrap nav">
@@ -265,7 +265,7 @@ footer .fine{opacity:.6;margin-top:24px}
       <a class="btn pink" href="#shop">Shop the drop →</a>
       <a class="btn blue" href="#game">🎮 Play &amp; win 10% off</a>
     </div>
-    <div class="trust"><div>🚚 Free shipping $60+</div><div>↩️ Easy returns</div><div>🔒 Secure checkout</div></div>
+    <div class="trust"><div>🚚 Free shipping $60+</div><div>🧵 Made to order</div><div>🔒 Secure checkout</div></div>
   </div>
   <div class="stage" id="stage">
     <div class="blob"></div>
@@ -342,7 +342,7 @@ footer .fine{opacity:.6;margin-top:24px}
 <section><div class="wrap perks">
   <div class="perk"><div class="ic">🧵</div>Soft, premium blanks</div>
   <div class="perk"><div class="ic">🚚</div>Free shipping over $60</div>
-  <div class="perk"><div class="ic">↩️</div>30-day easy returns</div>
+  <div class="perk"><div class="ic">🔒</div>Secure checkout</div>
   <div class="perk"><div class="ic">🎨</div>100% original critter art</div>
 </div></section>
 
@@ -351,6 +351,7 @@ footer .fine{opacity:.6;margin-top:24px}
   <details><summary>How long does shipping take?</summary><p>Every piece is printed to order. Most orders ship in 2 to 5 business days, then 3 to 7 days in transit.</p></details>
   <details><summary>How do sizes fit?</summary><p>Unisex, true to size. Want it oversized? Size up one. Hoodies already run a little roomy for maximum cozy.</p></details>
   <details><summary>How do I use my 10% code?</summary><p>Win Critter Catch, then hit "Apply to cart" or paste the code in the cart's promo box.</p></details>
+  <details><summary>What if my order arrives misprinted or damaged?</summary><p>Every piece is printed just for you, so we can't take returns for size or a change of heart. But if something arrives misprinted, damaged or wrong, email us within 30 days with your order number and a photo (our address is on your receipt) and we'll send a free replacement or a refund.</p></details>
   <details><summary>Who are these critters?</summary><p>Blorbo, Sparky Toast, Derp Duck, Grumpus, Floppy Fish and Ghosty are our own original characters, drawn just for this shop.</p></details>
 </div></section>
 
@@ -365,7 +366,7 @@ footer .fine{opacity:.6;margin-top:24px}
   <div class="cols">
     <div><div class="fred" style="font-size:1.4rem">Meme Critter Mart</div><p>Funny clothes for funny people.</p></div>
     <div><b>Shop</b><a href="#shop">All merch</a><a href="#game">Win 10% off</a></div>
-    <div><b>Help</b><a href="#faq">FAQ</a><a href="#faq">Shipping &amp; returns</a></div>
+    <div><b>Help</b><a href="#faq">FAQ</a><a href="#faq">Shipping &amp; orders</a></div>
   </div>
   <p class="fine">© <span id="yr"></span> Meme Critter Mart. All characters and artwork are original creations of Meme Critter Mart and are not affiliated with, endorsed by, or sponsored by any game, toy, or media company.</p>
 </div></footer>
@@ -501,7 +502,7 @@ function quickView(id){
       ${(st => st.ok ? `<button class="btn pink full add" data-add="${p.id}">Add to cart · ${money(p.price)}</button>`
         : `<button class="btn full add locked" disabled>${st.label}</button>`)(buyState(p))}
       ${p.drop ? `<div class="meta">🔥 Limited drop: ${dropById(p.drop).name}. Gone when the timer hits zero.</div>` : ""}
-      <div class="meta">🚚 Free shipping over $60 · ↩️ 30-day returns</div>
+      <div class="meta">🚚 Free shipping over $60 · 🧵 Printed just for you</div>
     </div>`);
 }
 
