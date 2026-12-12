@@ -11,12 +11,15 @@ import csv
 import html
 import json
 import os
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 SITE = ROOT / "site"
 ART = SITE / "assets" / "art"
 INK = "#1f1235"
+# Eyes and mouths: looks the same as INK, but stays dark when a design swaps its ink (e.g. cream on black).
+PUPIL = "#1f1236"
 
 # Checkout settings (shared by the page and the checkout worker).
 PROMO_CODE, PROMO_PERCENT = "CRITTER10", 10
@@ -43,9 +46,9 @@ CRITTERS = {
 <path d="M-34 46 V-10 q-12 -4 -12 -18 q0 -22 46 -22 q46 0 46 22 q0 14 -12 18 V46 Z" fill="#b45309" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>
 <path d="M-26 40 V-14 q-10 -2 -10 -12 q0 -16 36 -16 q36 0 36 16 q0 10 -10 12 V40 Z" fill="#fcd34d"/>
 <circle cx="-12" cy="2" r="9" fill="#fff" stroke="{INK}" stroke-width="3"/><circle cx="12" cy="2" r="9" fill="#fff" stroke="{INK}" stroke-width="3"/>
-<circle cx="-12" cy="2" r="3" fill="{INK}"/><circle cx="12" cy="2" r="3" fill="{INK}"/>
+<circle cx="-12" cy="2" r="3" fill="{PUPIL}"/><circle cx="12" cy="2" r="3" fill="{PUPIL}"/>
 <circle cx="-22" cy="18" r="6" fill="#ef4444"/><circle cx="22" cy="18" r="6" fill="#ef4444"/>
-<ellipse cx="0" cy="22" rx="7" ry="9" fill="{INK}"/>
+<ellipse cx="0" cy="22" rx="7" ry="9" fill="{PUPIL}"/>
 <path d="M40 -40 l-10 18 h10 l-12 22" fill="none" stroke="#facc15" stroke-width="5" stroke-linejoin="round"/>
 <path d="M-44 -30 l-6 10 h6 l-7 12" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round"/>""",
     },
@@ -55,7 +58,7 @@ CRITTERS = {
 <circle cx="0" cy="6" r="40" fill="#fde047" stroke="{INK}" stroke-width="4"/>
 <path d="M-6 -34 q4 -14 12 -2 q2 -12 10 0" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round"/>
 <circle cx="-15" cy="-2" r="11" fill="#fff" stroke="{INK}" stroke-width="3"/><circle cx="15" cy="-2" r="11" fill="#fff" stroke="{INK}" stroke-width="3"/>
-<circle cx="-20" cy="-5" r="3.5" fill="{INK}"/><circle cx="19" cy="2" r="3.5" fill="{INK}"/>
+<circle cx="-20" cy="-5" r="3.5" fill="{PUPIL}"/><circle cx="19" cy="2" r="3.5" fill="{PUPIL}"/>
 <ellipse cx="0" cy="22" rx="22" ry="9" fill="#fb923c" stroke="{INK}" stroke-width="3"/>
 <path d="M-20 22 h40" stroke="{INK}" stroke-width="2"/>
 <text x="34" y="-26" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="#ec4899">?</text>
@@ -67,7 +70,7 @@ CRITTERS = {
 <path d="M-44 40 L-48 4 L-30 -30 L2 -42 L34 -28 L48 6 L40 40 Z" fill="#a8a29e" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>
 <path d="M-30 -14 l8 -4 M24 -18 l6 6 M-36 24 l10 4" stroke="#78716c" stroke-width="3" stroke-linecap="round"/>
 <path d="M-24 -6 l16 6 M24 -6 l-16 6" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>
-<circle cx="-14" cy="6" r="4" fill="{INK}"/><circle cx="14" cy="6" r="4" fill="{INK}"/>
+<circle cx="-14" cy="6" r="4" fill="{PUPIL}"/><circle cx="14" cy="6" r="4" fill="{PUPIL}"/>
 <path d="M-14 28 q14 -12 28 0" fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>
 <path d="M30 -44 q8 -8 16 0 q-8 8 -16 0" fill="#60a5fa"/>""",
     },
@@ -77,7 +80,7 @@ CRITTERS = {
 <path d="M24 0 L50 -24 L46 0 L50 24 Z" fill="#f97316" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>
 <ellipse cx="-6" cy="0" rx="36" ry="26" fill="#fb923c" stroke="{INK}" stroke-width="4"/>
 <path d="M-14 -24 q10 -18 26 -4" fill="#fdba74" stroke="{INK}" stroke-width="3"/>
-<circle cx="-22" cy="-6" r="11" fill="#fff" stroke="{INK}" stroke-width="3"/><circle cx="-24" cy="-4" r="4" fill="{INK}"/>
+<circle cx="-22" cy="-6" r="11" fill="#fff" stroke="{INK}" stroke-width="3"/><circle cx="-24" cy="-4" r="4" fill="{PUPIL}"/>
 <path d="M-40 10 q4 6 10 2" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round"/>
 <path d="M-4 4 q6 6 0 12 M8 4 q6 6 0 12" fill="none" stroke="#fde68a" stroke-width="3"/>
 <path d="M-46 -34 q4 6 0 10 M-36 -42 q4 6 0 10 M40 34 q-6 4 -10 0" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>""",
@@ -86,7 +89,7 @@ CRITTERS = {
         "name": "Ghosty",
         "svg": f"""
 <path d="M-36 44 V-6 q0 -40 36 -40 q36 0 36 40 V44 l-12 -10 l-12 10 l-12 -10 l-12 10 l-12 -10 Z" fill="#fff" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>
-<ellipse cx="-13" cy="-6" rx="6" ry="9" fill="{INK}"/><ellipse cx="13" cy="-6" rx="6" ry="9" fill="{INK}"/>
+<ellipse cx="-13" cy="-6" rx="6" ry="9" fill="{PUPIL}"/><ellipse cx="13" cy="-6" rx="6" ry="9" fill="{PUPIL}"/>
 <circle cx="-11" cy="-9" r="2" fill="#fff"/><circle cx="15" cy="-9" r="2" fill="#fff"/>
 <ellipse cx="-24" cy="8" rx="6" ry="4" fill="#f9a8d4"/><ellipse cx="24" cy="8" rx="6" ry="4" fill="#f9a8d4"/>
 <path d="M-8 12 q8 8 16 0" fill="{INK}"/><path d="M-3 16 q3 8 6 0" fill="#f472b6"/>""",
@@ -210,13 +213,37 @@ def sleeve_design(text):
 
 
 def wrist_design(text):
-    """Embroidered cuff tag, in a 60 x 90 box (2 x 3 in): two short centered lines."""
-    parts = [x.strip() for x in text.split("·") if x.strip()]
-    lines = [html.escape(l) for l in (parts if len(parts) > 1 else split_lines(text, 8))]
-    size = min(fit(l, 56, 14) for l in lines)
-    top = 45 - (len(lines) - 1) * size * 0.6 + size * 0.36
-    return "".join(f'<text x="30" y="{top + i * size * 1.2:.1f}" text-anchor="middle" {FONT} font-size="{size}" '
-                   f'fill="{INK}">{l}</text>' for i, l in enumerate(lines)), (60, 90)
+    """Embroidered cuff tag, in a 60 x 90 box (2 x 3 in): short stacked words, each at
+    least 0.25 in tall (Printify's minimum for stitched lettering), e.g. DROP / 01 / JAN / 2027."""
+    words = [html.escape(w) for w in text.replace("·", " ").split()]
+    size = min(min(fit(w, 54, 20) for w in words), 84 / (len(words) * 1.15))
+    top = 45 - (len(words) - 1) * size * 0.575 + size * 0.36
+    return "".join(f'<text x="30" y="{top + i * size * 1.15:.1f}" text-anchor="middle" {FONT} font-size="{size:.1f}" '
+                   f'fill="{INK}">{w}</text>' for i, w in enumerate(words)), (60, 90)
+
+
+# Printify's embroidery threads (help.printify.com: 15 colors, max 6 per design).
+# Every color in an embroidered file is swapped for a real thread so the
+# stitch-out (and Printify's preview) keeps the intended colors instead of
+# guessing, and light highlight tints merge into the main color.
+THREADS = {
+    "#1f1235": "#333366", "#1f1236": "#000000",  # ink -> Navy, pupils -> Black
+    "#f3ead8": "#ffffff", "#fff": "#ffffff", "#ffffff": "#ffffff",  # cream ink / eyes -> White
+    "#c084fc": "#6b5294", "#dcb8fd": "#6b5294", "#a5b4fc": "#6b5294",  # Blorbo -> Purple
+    "#f472b6": "#cc3366", "#ec4899": "#cc3366", "#f9a8d4": "#cc3366",  # pinks -> Flamingo
+    "#fde047": "#ffcc00", "#facc15": "#ffcc00", "#fcd34d": "#ffcc00", "#fde68a": "#ffcc00",  # -> Gold
+    "#fb923c": "#e25c27", "#f97316": "#e25c27", "#fdba74": "#e25c27",  # -> Orange
+    "#b45309": "#a67843",  # crust -> Old Gold
+    "#ef4444": "#cc3333",  # -> Red
+    "#a8a29e": "#96a1a8", "#78716c": "#96a1a8",  # rock -> Grey
+    "#3b82f6": "#3399ff", "#60a5fa": "#3399ff", "#38bdf8": "#3399ff",  # blues -> Aqua
+}
+
+
+def threads(art):
+    """Embroidery version of the artwork: only Printify thread colors."""
+    return re.sub(r'#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![0-9a-fA-F])',
+                  lambda m: THREADS.get(m.group(0).lower(), m.group(0)), art)
 
 
 def recolor(art, p):
@@ -301,6 +328,7 @@ def print_file_svg(p, side="front"):
     inches = 12 if p["type"] in ("tee", "hoodie") else 4
     if p.get("embroidered"):
         inches = 4  # embroidery stitch area; 4 in at 300 DPI = 1200 px
+        art = threads(art)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
             f'width="{inches}in" height="{inches * h / w:.2f}in">{art}</svg>')
 
@@ -446,7 +474,7 @@ def main():
         if p.get("wrist"):
             art, (w, h) = wrist_design(p["backNote"])
             (folder / f"{p['id']}-wrist.svg").write_text(
-                f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="2in" height="3in">{recolor(art, p)}</svg>',
+                f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="2in" height="3in">{threads(recolor(art, p))}</svg>',
                 encoding="utf-8")
         if p.get("sleeves"):
             for suffix, text in (("-sleeve-l", p["slogan"]), ("-sleeve-r", p["backNote"])):
