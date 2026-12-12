@@ -61,6 +61,11 @@ for line in open(os.path.join(os.path.dirname(gfx.REPO_ART.rstrip('/')), '..', '
     import csv
     row = next(csv.reader([line]))
     PRICES[row[0]] = (row[1], f'${row[6]}')
+_dp = os.path.join(os.path.dirname(gfx.REPO_ART.rstrip('/')), '..', '..', 'data', 'drop-products.csv')
+if os.path.exists(_dp):
+    import csv as _csv
+    for row in _csv.DictReader(open(_dp)):
+        PRICES[row['id']] = (row['name'], f"${row['price']}")
 
 
 def game_hook(f, song, t, t0, dur=3.2):
@@ -313,8 +318,9 @@ def clip_game():
             place(f, text_cached('spend it on these', 92, '#ffffff'), W / 2, 330, k, k, -2)
             for i, pid in enumerate(['duck-tee', 'ghost-hoodie', 'toast-sweats', 'fish-shorts']):
                 s = pop_in(t, T_SHOP + 0.1 + i * 0.15, 0.35)
-                x, y = [(300, 680), (780, 680), (300, 1080), (780, 1080)][i]
-                place(f, product(pid, 420), x, y, s, s, 3 * math.sin(t * 4 + i))
+                x, y = [(300, 640), (780, 640), (300, 1090), (780, 1090)][i]
+                place(f, product(pid, 360), x, y, s, s, 3 * math.sin(t * 4 + i))
+                place(f, pill(PRICES[pid][1], 50, INK, '#fde047'), x, y + 185, s, s, -3)
             return finish(f)
         if t < 2.0:
             k = pop_in(t, -0.1, 0.3)
@@ -424,7 +430,7 @@ def clip_drop():
     song = make_song(120, 8, ['Am', 'F', 'C', 'G'], RIFF_B, style='dance')
     D = song.duration  # 16 s
     T_REVEAL, T_GAME, T_END = 2.5, 9.0, 12.4
-    DROP = ['jan27-nap-tee', 'jan27-nah-tee', 'jan27-year-hoodie']
+    DROP = ['jan27-nap-tee', 'jan27-nap-hoodie', 'jan27-year-hoodie']
 
     def audio(path):
         mix = A.Mix(D)
@@ -433,7 +439,7 @@ def clip_drop():
         mix.add(1.5, A.snare_roll(1.0), 0.4)
         mix.add(T_REVEAL, A.pop(), 0.6)
         mix.add(T_REVEAL, A.sparkle(A.n('C6'), 10), 0.45)
-        mix.add(T_REVEAL + 0.3, A.say('New Year, Same Nap. A limited drop. Thirty-one days, then it is gone.', NARR), 0.85, voice=True)
+        mix.add(T_REVEAL + 0.3, A.say('New Year, Same Nap. Embroidered. Limited. Thirty-one days, then it is gone.', NARR), 0.85, voice=True)
         mix.add(T_GAME + 0.25, A.say('Want ten percent off? Play the game.', NARR), 0.85, voice=True)
         mix.add(T_END + 0.35, A.say('Meme Critter Mart. Link in bio.', NARR), 0.85, voice=True)
         mix.render(path)
@@ -475,6 +481,7 @@ def clip_drop():
         t0 = T_REVEAL + idx * 1.6
         pk = ease_out_back((t - t0) / 0.35)
         place(f, product(DROP[idx], 540), W / 2, 790 + 40 * (1 - min(1, pk)), pk, pk, 3 * math.sin(t * 4))
+        place(f, pill(f'{PRICES[DROP[idx]][1]}  ·  embroidered', 50, INK, '#fde047'), W / 2, 1100, pk, pk, -2)
         if lt > 0.6:
             bk = pop_in(t, T_REVEAL + 0.6, 0.3)
             place(f, pill('LIMITED: 31 DAYS ONLY', 52, '#ffffff', '#ff4fa3'), W / 2, 1410, bk, bk, -2)
