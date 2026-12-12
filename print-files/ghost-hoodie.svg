@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230" width="12in" height="13.80in"><text x="100" y="34" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="29.7" fill="#1f1235">STAY</text>
 <g transform="translate(100 128) scale(1.45)">
 <path d="M-36 44 V-6 q0 -40 36 -40 q36 0 36 40 V44 l-12 -10 l-12 10 l-12 -10 l-12 10 l-12 -10 Z" fill="#fff" stroke="#1f1235" stroke-width="4" stroke-linejoin="round"/>
-<ellipse cx="-13" cy="-6" rx="6" ry="9" fill="#1f1235"/><ellipse cx="13" cy="-6" rx="6" ry="9" fill="#1f1235"/>
+<ellipse cx="-13" cy="-6" rx="6" ry="9" fill="#1f1236"/><ellipse cx="13" cy="-6" rx="6" ry="9" fill="#1f1236"/>
 <circle cx="-11" cy="-9" r="2" fill="#fff"/><circle cx="15" cy="-9" r="2" fill="#fff"/>
 <ellipse cx="-24" cy="8" rx="6" ry="4" fill="#f9a8d4"/><ellipse cx="24" cy="8" rx="6" ry="4" fill="#f9a8d4"/>
 <path d="M-8 12 q8 8 16 0" fill="#1f1235"/><path d="M-3 16 q3 8 6 0" fill="#f472b6"/></g>
