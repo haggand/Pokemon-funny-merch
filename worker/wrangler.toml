@@ -19,3 +19,8 @@ SEND_TO_PRODUCTION = "true"
 PRINTIFY_ORDERS_IN_TEST_MODE = "false"
 # "true" once you've turned on Stripe Tax in your Stripe dashboard.
 STRIPE_AUTOMATIC_TAX = "false"
+
+# Every 10 minutes, send paid orders still on hold in Printify to production
+# (backup for when Printify isn't ready the moment an order is placed).
+[triggers]
+crons = ["*/10 * * * *"]

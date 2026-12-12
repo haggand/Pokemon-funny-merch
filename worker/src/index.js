@@ -20,13 +20,18 @@ const STRIPE_VERSION = "2024-06-20";
 const MAX_QTY = 10;
 
 export default {
-  async fetch(request, env) {
+  // Every 10 minutes: send any of our paid orders still waiting in Printify to production.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(releaseHeldOrders(env));
+  },
+
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const cors = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     try {
       if (url.pathname === "/checkout" && request.method === "POST") return await checkout(request, env, cors);
-      if (url.pathname === "/stripe-webhook" && request.method === "POST") return await webhook(request, env);
+      if (url.pathname === "/stripe-webhook" && request.method === "POST") return await webhook(request, env, ctx);
       if (url.pathname === "/health") return json(health(env), 200, cors);
       return json({ error: "Not found" }, 404, cors);
     } catch (err) {
@@ -118,6 +123,39 @@ async function printify(env, method, path, body) {
   const text = await res.text();
   if (!res.ok) throw new Error(`Printify ${method} ${path}: ${res.status} ${text.slice(0, 500)}`);
   return text ? JSON.parse(text) : {};
+}
+
+async function sendToProduction(env, orderId, delays) {
+  for (let i = 0; i <= delays.length; i++) {
+    try {
+      await printify(env, "POST", `/shops/${env.PRINTIFY_SHOP_ID}/orders/${orderId}/send_to_production.json`);
+      console.log("Printify order sent to production:", orderId);
+      return true;
+    } catch (e) {
+      console.warn(`send_to_production try ${i + 1} failed for ${orderId}:`, e.message);
+      if (i < delays.length) await new Promise(r => setTimeout(r, delays[i]));
+    }
+  }
+  return false;
+}
+
+/** Our orders (label MCM-..., from a live Stripe checkout) that sit "on hold" go to production. */
+function isOurOrder(o) {
+  const m = o.metadata || {};
+  return String(m.shop_order_label || o.label || "").startsWith("MCM-")
+    || String(m.shop_order_id || o.external_id || "").startsWith("cs_live_");
+}
+
+async function releaseHeldOrders(env) {
+  if (env.SEND_TO_PRODUCTION === "false" || !env.PRINTIFY_API_TOKEN || !env.PRINTIFY_SHOP_ID) return;
+  const list = await printify(env, "GET", `/shops/${env.PRINTIFY_SHOP_ID}/orders.json?limit=10&page=1`);
+  const minAge = 3 * 60 * 1000;
+  for (const o of list.data || []) {
+    const age = Date.now() - Date.parse(String(o.created_at || "").replace(" ", "T"));
+    if (o.status === "on-hold" && isOurOrder(o) && age > minAge) {
+      await sendToProduction(env, o.id, []);
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ checkout */
@@ -213,7 +251,7 @@ async function checkout(request, env, cors) {
  * event straight from Stripe with our secret key, so a faked request can't
  * create orders. (This is why no webhook signing secret is needed.)
  */
-async function webhook(request, env) {
+async function webhook(request, env, ctx) {
   const posted = await request.json().catch(() => ({}));
   if (!posted.id || !String(posted.id).startsWith("evt_")) return json({ error: "bad event" }, 400);
   const event = await stripe(env, "GET", `/events/${encodeURIComponent(posted.id)}`);
@@ -224,7 +262,7 @@ async function webhook(request, env) {
   if (session.metadata && session.metadata.shop && session.metadata.shop !== "meme-critter-mart") return json({ ignored: "other shop" });
   if (session.payment_status !== "paid") return json({ waiting: session.payment_status });
 
-  const result = await fulfil(env, session.id, event.livemode);
+  const result = await fulfil(env, session.id, event.livemode, ctx);
   return json(result);
 }
 
@@ -245,7 +283,7 @@ async function findVariant(env, p, size, cache) {
   return pick.id;
 }
 
-async function fulfil(env, sessionId, livemode) {
+async function fulfil(env, sessionId, livemode, ctx) {
   const session = await stripe(env, "GET", `/checkout/sessions/${sessionId}?expand[]=payment_intent`);
   const pi = session.payment_intent;
   if (pi && pi.metadata && pi.metadata.printify_order_id) {
@@ -298,11 +336,10 @@ async function fulfil(env, sessionId, livemode) {
 
   const created = await printify(env, "POST", `/shops/${env.PRINTIFY_SHOP_ID}/orders.json`, order);
   if (env.SEND_TO_PRODUCTION !== "false") {
-    try {
-      await printify(env, "POST", `/shops/${env.PRINTIFY_SHOP_ID}/orders/${created.id}/send_to_production.json`);
-    } catch (e) {
-      console.warn("send_to_production failed (order still created, approve it in Printify):", e.message);
-    }
+    // Printify needs a few seconds to price a new order before it can go to
+    // production, so retry in the background. The 10-minute cron catches the rest.
+    const sending = sendToProduction(env, created.id, [3000, 6000, 12000]);
+    if (ctx && ctx.waitUntil) ctx.waitUntil(sending); else await sending;
   }
   if (pi && pi.id) await stripe(env, "POST", `/payment_intents/${pi.id}`, { metadata: { printify_order_id: created.id } });
   return { printifyOrderId: created.id };
