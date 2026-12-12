@@ -23,6 +23,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from printify_mockups import fit  # same folder: keeps every design inside its print area
 
 ROOT = Path(__file__).resolve().parent.parent
 API = os.environ.get("PRINTIFY_API_BASE", "https://api.printify.com/v1")
@@ -244,9 +245,12 @@ def main():
             png = png_dir / f"{p['id']}{suffix}.png"
             # Printify's scale is relative to the area's width: shrink tall art so it fits the height too.
             aw, ah = boxes.get(area, (None, None))
-            if aw and ah and where.get("scale", 1) >= 1:
+            if aw and ah:
+                # Shrink/nudge so the whole design sits inside the print area (else Printify cuts it off).
                 iw, ih = png_size(png)
-                where = {**where, "scale": round(min(1, (ah / aw) / (ih / iw)), 3)}
+                img = {**where, "width": iw, "height": ih}
+                fit(img, aw, ah)
+                where = {k: img[k] for k in where}
             upload = call("POST", "/uploads/images.json",
                           {"file_name": png.name, "contents": base64.b64encode(png.read_bytes()).decode()})
             placeholders.append({"position": area, "images": [{"id": upload["id"], **where}]})
