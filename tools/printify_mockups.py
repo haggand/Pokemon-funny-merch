@@ -108,7 +108,7 @@ def main():
                 "variant_ids": a["variant_ids"],
                 "placeholders": [{"position": ph["position"], "images": [
                     {k: img[k] for k in ("id", "x", "y", "scale", "angle") if k in img}
-                    for img in ph.get("images", [])]} for ph in a.get("placeholders", [])],
+                    for img in ph.get("images", [])]} for ph in a.get("placeholders", []) if ph.get("images")],
                 **({"background": a["background"]} if a.get("background") else {}),
             } for a in prod["print_areas"]]
             call("PUT", f"/shops/{shop}/products/{pid}.json", {"print_areas": areas})
