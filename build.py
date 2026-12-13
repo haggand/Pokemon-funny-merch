@@ -277,7 +277,9 @@ def recolor(art, p):
 def sticker_design(p):
     """Sticker: the chest artwork on a solid rounded backing (no see-through areas), 220 x 250 box."""
     art, (w, h) = chest_design(p)
-    return (f'<rect x="4" y="4" width="{w + 12}" height="{h + 12}" rx="26" fill="#fff8ee" stroke="{INK}" stroke-width="5"/>'
+    # Dark stickers (an `ink` color set): navy backing, and the ink swap turns outlines and text cream.
+    back = "#1f1237" if p.get("ink") else "#fff8ee"
+    return (f'<rect x="4" y="4" width="{w + 12}" height="{h + 12}" rx="26" fill="{back}" stroke="{INK}" stroke-width="5"/>'
             f'<g transform="translate(10 12)">{art}</g>'), (w + 20, h + 22)
 
 
@@ -456,6 +458,7 @@ def load_products():
             "sizes": SIZES.get(r["type"], SIZES["default"]),
             "collection": (r.get("collection") or "").strip() or None,
             "style": (r.get("style") or "").strip(),
+            "ink": (r.get("ink") or "").strip(),
             "backNote": (r.get("back_note") or "").strip(),
         })
     return products

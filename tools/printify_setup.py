@@ -54,6 +54,9 @@ COLORS = {
     "Sand": "#e8dcc4", "Oatmeal Heather": "#e2d9c8", "Bone": "#ece4d4", "Light Grey": "#d6d6d6", "Heather Gray": "#c5c5c5",
     "Grey Heather": "#c5c5c5", "Light Steel": "#cfd6dc", "Heather Dust": "#e6dccd", "Sport Gray": "#c3c3c3", "Ash Grey": "#e3e3e3",
     "Ash": "#e3e3e3",
+    # Dark blanks (designs with cream ink, `ink` column in products.csv)
+    "Black": "#1a1a1a", "Black Heather": "#2b2b2b", "Dark Grey Heather": "#4a4a4c", "Dark Grey": "#4a4a4c", "Charcoal": "#45464a",
+    "Asphalt": "#4b4b4d", "Navy": "#22294a", "Heather Navy": "#2e3550",
     # Comfort Colors garment-dyed pastels (sweatpants and shorts)
     "Peachy": "#f6c7a9", "Hydrangea": "#aab9dd", "Neon Violet": "#c8a8e6", "Blue Jean": "#8aa0bd", "Sport Grey": "#c3c3c3", "Athletic Heather": "#c9c9c9", "Heather Grey": "#c5c5c5", "Silver": "#cfcfcf",
 }

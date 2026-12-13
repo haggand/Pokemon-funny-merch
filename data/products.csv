@@ -1,4 +1,4 @@
-id,name,type,critter,color,slogan,price,compare_at,badge,description,collection,style,back_note
+id,name,type,critter,color,slogan,price,compare_at,badge,description,collection,style,back_note,ink
 nap-tee,I Choose Naps Tee,tee,blorbo,#ffd6e8,I CHOOSE NAPS,26,,,"Blorbo has never won a battle, but has never lost a nap. Soft 100% cotton, printed on demand."
 toast-tee,Shocked & Toasted Tee,tee,toast,#f3ead8,SHOCKED & TOASTED,26,,,"Sparky Toast plugged himself in once. Never again. Unisex fit, pre-shrunk cotton."
 duck-tee,Headache.exe Tee,tee,duck,#b4c0cf,HEADACHE.EXE,28,,New,"Derp Duck is trying his best. His best is not good. Soft, lightweight Bella+Canvas 100% cotton tee."
@@ -11,10 +11,10 @@ ghost-sweats,Haunted Couch Sweatpants,sweatpants,ghost,#aab9dd,HAUNTED,58,,,"Gho
 rock-sweats,Unbothered Sweatpants,sweatpants,rock,#efe6d2,UNBOTHERED,58,,,"Grumpus approved. Garment-dyed cotton fleece by Comfort Colors. Relaxed fit, drawstring waist, zero motivation."
 fish-shorts,Splash Zone Shorts,shorts,fish,#a9d3f0,SPLASH ZONE,44,,,Floppy Fish's summer flop collection. Garment-dyed cotton fleece sweat shorts by Comfort Colors with a drawstring waist and pockets.
 duck-shorts,Confused Summer Shorts,shorts,duck,#f6c7a9,???,44,,,Derp Duck forgot what pants are. Garment-dyed cotton fleece sweat shorts by Comfort Colors with a drawstring waist and pockets.
-roast-nomon-tee,No Mon Is Safe Tee,tee,flame,#f3ead8,NO MON IS SAFE,27,,New,"Roasty has notes. On you. On your team. On your entire playthrough. Soft unisex cotton, printed to order.",roast
-roast-skill-tee,Skill Issue Tee,tee,flame,#e3e3e3,TOTAL SKILL ISSUE,27,,New,For when you lose to the first gym and blame the controller. Roasty saw everything. Soft unisex cotton.,roast
-roast-daily-hoodie,Roasted Daily Hoodie,hoodie,flame,#c6dcef,ROASTED DAILY,54,,New,"Fresh roasts every morning, warm hoodie all day. Midweight fleece, kangaroo pocket, made to order.",roast
-roast-nomon-sticker,No Mon Is Safe Sticker,sticker,flame,#fff8ee,NO MON IS SAFE,5,,,"Slap Roasty on your laptop, water bottle or Switch case. Glossy vinyl, made to order.",roast
-roast-skill-sticker,Skill Issue Sticker,sticker,flame,#fff8ee,TOTAL SKILL ISSUE,5,,,"The perfect reply to every rage quit. Glossy vinyl, made to order.",roast
+roast-nomon-tee,No Mon Is Safe Tee,tee,flame,#1a1a1a,NO MON IS SAFE,27,,New,"Roasty has notes. On you. On your team. On your entire playthrough. Soft unisex cotton, printed to order.",roast,,,#fff8ee
+roast-skill-tee,Skill Issue Tee,tee,flame,#45464a,TOTAL SKILL ISSUE,27,,New,For when you lose to the first gym and blame the controller. Roasty saw everything. Soft unisex cotton.,roast,,,#fff8ee
+roast-daily-hoodie,Roasted Daily Hoodie,hoodie,flame,#22294a,ROASTED DAILY,54,,New,"Fresh roasts every morning, warm hoodie all day. Midweight fleece, kangaroo pocket, made to order.",roast,,,#fff8ee
+roast-nomon-sticker,No Mon Is Safe Sticker,sticker,flame,#1f1237,NO MON IS SAFE,5,,,"Slap Roasty on your laptop, water bottle or Switch case. Glossy vinyl, made to order.",roast,,,#fff8ee
+roast-skill-sticker,Skill Issue Sticker,sticker,flame,#1f1237,TOTAL SKILL ISSUE,5,,,"The perfect reply to every rage quit. Glossy vinyl, made to order.",roast,,,#fff8ee
 roast-nomon-case,No Mon Is Safe Phone Case,phonecase,flame,#ea580c,NO MON IS SAFE,28,,New,"Roasty on full blast. Slim tough case with a glossy finish, printed edge to edge. Pick your phone.",roast,burst,
 roast-skill-case,Total Skill Issue Phone Case,phonecase,flame,#fff1e6,TOTAL SKILL ISSUE,28,,New,"Roasty saw your last match. lol. Slim tough case with a glossy finish, printed edge to edge.",roast,pattern,lol.
