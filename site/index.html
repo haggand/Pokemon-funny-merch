@@ -204,6 +204,7 @@ footer .fine{opacity:.6;margin-top:24px}
 .modal .pic{background:var(--tint,#fff3f8);display:grid;place-items:center;border-right:4px solid var(--ink);padding:20px}
 .modal .info{padding:28px;display:flex;flex-direction:column;gap:14px;position:relative}
 .modal .info .x{position:absolute;top:14px;right:14px}
+.modal .info > .meta:first-of-type{padding-right:48px}
 @media(max-width:700px){.modal .panel{grid-template-columns:1fr}.modal .pic{border-right:0;border-bottom:4px solid var(--ink)}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:#fff;padding:14px 22px;
   border-radius:999px;font-weight:800;z-index:90;visibility:hidden;transition:transform .3s,visibility .3s cubic-bezier(.2,.9,.3,1.3);display:flex;gap:10px;align-items:center}
@@ -412,7 +413,7 @@ const PRODUCTS = [
   "slogan": "I CHOOSE NAPS",
   "price": 26.0,
   "compareAt": null,
-  "badge": "Bestseller",
+  "badge": null,
   "description": "Blorbo has never won a battle, but has never lost a nap. Soft 100% cotton, printed on demand.",
   "image": "assets/art/nap-tee.svg",
   "sizes": [
@@ -421,7 +422,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/nap-tee.jpg"
  },
  {
   "id": "toast-tee",
@@ -433,8 +435,8 @@ const PRODUCTS = [
   "color": "#f3ead8",
   "slogan": "SHOCKED & TOASTED",
   "price": 26.0,
-  "compareAt": 32.0,
-  "badge": "Sale",
+  "compareAt": null,
+  "badge": null,
   "description": "Sparky Toast plugged himself in once. Never again. Unisex fit, pre-shrunk cotton.",
   "image": "assets/art/toast-tee.svg",
   "sizes": [
@@ -443,7 +445,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/toast-tee.jpg"
  },
  {
   "id": "duck-tee",
@@ -452,12 +455,12 @@ const PRODUCTS = [
   "typeLabel": "T-Shirt",
   "critter": "Derp Duck",
   "critterKey": "duck",
-  "color": "#c7f0ff",
+  "color": "#b4c0cf",
   "slogan": "HEADACHE.EXE",
   "price": 28.0,
   "compareAt": null,
   "badge": "New",
-  "description": "Derp Duck is trying his best. His best is not good. Ultra-soft tri-blend.",
+  "description": "Derp Duck is trying his best. His best is not good. Soft, lightweight Bella+Canvas 100% cotton tee.",
   "image": "assets/art/duck-tee.svg",
   "sizes": [
    "S",
@@ -465,7 +468,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/duck-tee.jpg"
  },
  {
   "id": "rock-tee",
@@ -479,7 +483,7 @@ const PRODUCTS = [
   "price": 26.0,
   "compareAt": null,
   "badge": null,
-  "description": "Grumpus is a rock. Grumpus is upset about it. Heavyweight cotton.",
+  "description": "Grumpus is a rock. Grumpus is upset about it. Soft, lightweight heathered Bella+Canvas tee.",
   "image": "assets/art/rock-tee.svg",
   "sizes": [
    "S",
@@ -487,7 +491,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/rock-tee.jpg"
  },
  {
   "id": "ghost-hoodie",
@@ -499,8 +504,8 @@ const PRODUCTS = [
   "color": "#c6dcef",
   "slogan": "STAY IN. BOO.",
   "price": 52.0,
-  "compareAt": 62.0,
-  "badge": "Sale",
+  "compareAt": null,
+  "badge": null,
   "description": "Ghosty is an introvert and so are you. Fleece-lined, kangaroo pocket for snacks.",
   "image": "assets/art/ghost-hoodie.svg",
   "sizes": [
@@ -509,7 +514,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/ghost-hoodie.jpg"
  },
  {
   "id": "fish-hoodie",
@@ -518,11 +524,11 @@ const PRODUCTS = [
   "typeLabel": "Hoodie",
   "critter": "Floppy Fish",
   "critterKey": "fish",
-  "color": "#7dd3fc",
+  "color": "#6f9ad6",
   "slogan": "PEAK PERFORMANCE",
   "price": 55.0,
   "compareAt": null,
-  "badge": "Bestseller",
+  "badge": null,
   "description": "Floppy Fish uses Splash. Nothing happens. Still believes. Cozy midweight fleece.",
   "image": "assets/art/fish-hoodie.svg",
   "sizes": [
@@ -531,7 +537,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/fish-hoodie.jpg"
  },
  {
   "id": "nap-hoodie",
@@ -545,7 +552,7 @@ const PRODUCTS = [
   "price": 52.0,
   "compareAt": null,
   "badge": null,
-  "description": "Built for naps, couches and avoiding responsibilities. Oversized fit.",
+  "description": "Built for naps, couches and avoiding responsibilities. Cozy cotton-blend fleece, classic unisex fit (size up for the oversized look).",
   "image": "assets/art/nap-hoodie.svg",
   "sizes": [
    "S",
@@ -553,7 +560,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/nap-hoodie.jpg"
  },
  {
   "id": "toast-sweats",
@@ -567,7 +575,7 @@ const PRODUCTS = [
   "price": 58.0,
   "compareAt": null,
   "badge": "New",
-  "description": "Keep your legs as warm as a freshly zapped slice of bread. Tapered with cuffs.",
+  "description": "Keep your legs as warm as a freshly zapped slice of bread. Garment-dyed 100% cotton fleece by Comfort Colors, relaxed fit with cuffed ankles.",
   "image": "assets/art/toast-sweats.svg",
   "sizes": [
    "S",
@@ -575,7 +583,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/toast-sweats.jpg"
  },
  {
   "id": "ghost-sweats",
@@ -587,9 +596,9 @@ const PRODUCTS = [
   "color": "#aab9dd",
   "slogan": "HAUNTED",
   "price": 58.0,
-  "compareAt": 66.0,
-  "badge": "Sale",
-  "description": "Ghosty lives in these now. Fleece-lined joggers with deep pockets.",
+  "compareAt": null,
+  "badge": null,
+  "description": "Ghosty lives in these now. Soft garment-dyed cotton fleece joggers by Comfort Colors, relaxed fit.",
   "image": "assets/art/ghost-sweats.svg",
   "sizes": [
    "S",
@@ -597,7 +606,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/ghost-sweats.jpg"
  },
  {
   "id": "rock-sweats",
@@ -611,7 +621,7 @@ const PRODUCTS = [
   "price": 58.0,
   "compareAt": null,
   "badge": null,
-  "description": "Grumpus approved. Relaxed fit, drawstring waist, zero motivation.",
+  "description": "Grumpus approved. Garment-dyed cotton fleece by Comfort Colors. Relaxed fit, drawstring waist, zero motivation.",
   "image": "assets/art/rock-sweats.svg",
   "sizes": [
    "S",
@@ -619,7 +629,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/rock-sweats.jpg"
  },
  {
   "id": "fish-shorts",
@@ -628,12 +639,12 @@ const PRODUCTS = [
   "typeLabel": "Shorts",
   "critter": "Floppy Fish",
   "critterKey": "fish",
-  "color": "#aab9dd",
+  "color": "#a9d3f0",
   "slogan": "SPLASH ZONE",
   "price": 44.0,
   "compareAt": null,
-  "badge": "Bestseller",
-  "description": "Floppy Fish's summer flop collection. Quick-dry, 7 inch inseam.",
+  "badge": null,
+  "description": "Floppy Fish's summer flop collection. Garment-dyed cotton fleece sweat shorts by Comfort Colors with a drawstring waist and pockets.",
   "image": "assets/art/fish-shorts.svg",
   "sizes": [
    "S",
@@ -641,7 +652,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/fish-shorts.jpg"
  },
  {
   "id": "duck-shorts",
@@ -653,9 +665,9 @@ const PRODUCTS = [
   "color": "#f6c7a9",
   "slogan": "???",
   "price": 44.0,
-  "compareAt": 50.0,
-  "badge": "Sale",
-  "description": "Derp Duck forgot what pants are. Lightweight cotton shorts with pockets.",
+  "compareAt": null,
+  "badge": null,
+  "description": "Derp Duck forgot what pants are. Garment-dyed cotton fleece sweat shorts by Comfort Colors with a drawstring waist and pockets.",
   "image": "assets/art/duck-shorts.svg",
   "sizes": [
    "S",
@@ -663,7 +675,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/duck-shorts.jpg"
  },
  {
   "id": "jan27-nap-tee",
@@ -678,7 +691,7 @@ const PRODUCTS = [
   "price": 42.0,
   "compareAt": null,
   "badge": "Limited",
-  "description": "Blorbo's only resolution: more naps. Embroidered on a heavy stone-washed AS Colour tee that feels broken-in from day one. January only, never coming back.",
+  "description": "Blorbo's only resolution: more naps. Embroidered on a soft stone-washed AS Colour cotton tee that feels broken-in from day one. January only, never coming back.",
   "finish": "Stone-wash tee \u00b7 embroidered",
   "back": false,
   "sleeves": false,
@@ -695,7 +708,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/jan27-nap-tee.jpg"
  },
  {
   "id": "jan27-nap-hoodie",
@@ -727,7 +741,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/jan27-nap-hoodie.jpg"
  },
  {
   "id": "jan27-nah-tee",
@@ -742,7 +757,7 @@ const PRODUCTS = [
   "price": 42.0,
   "compareAt": null,
   "badge": "Limited",
-  "description": "Grumpus was asked about his New Year goals. This is his full answer. Embroidered on a heavy stone-washed tee. Limited January drop.",
+  "description": "Grumpus was asked about his New Year goals. This is his full answer. Embroidered on a soft stone-washed cotton tee. Limited January drop.",
   "finish": "Stone-wash tee \u00b7 embroidered",
   "back": false,
   "sleeves": false,
@@ -759,7 +774,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/jan27-nah-tee.jpg"
  },
  {
   "id": "jan27-nah-sweats",
@@ -774,7 +790,7 @@ const PRODUCTS = [
   "price": 62.0,
   "compareAt": null,
   "badge": "Limited",
-  "description": "Zero goals, maximum comfort. Heavyweight fleece sweatpants with an embroidered Grumpus on the hip. January only.",
+  "description": "Zero goals, maximum comfort. Soft fleece sweatpants with pockets and an embroidered Grumpus on the hip. January only.",
   "finish": "Fleece sweats \u00b7 embroidered",
   "back": false,
   "sleeves": false,
@@ -791,7 +807,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/jan27-nah-sweats.jpg"
  },
  {
   "id": "jan27-year-hoodie",
@@ -801,7 +818,7 @@ const PRODUCTS = [
   "typeLabel": "Hoodie",
   "critter": "Derp Duck",
   "critterKey": "duck",
-  "color": "#2f2e33",
+  "color": "#4a4744",
   "slogan": "WHAT YEAR IS IT?",
   "price": 78.0,
   "compareAt": null,
@@ -823,10 +840,11 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "photo": "assets/photos/jan27-year-hoodie.jpg"
  }
 ];
-const CRITTERS = {"blorbo": "\n<ellipse cx=\"0\" cy=\"8\" rx=\"46\" ry=\"38\" fill=\"#c084fc\" stroke=\"#1f1235\" stroke-width=\"4\"/>\n<ellipse cx=\"-14\" cy=\"20\" rx=\"20\" ry=\"10\" fill=\"#dcb8fd\"/>\n<path d=\"M-24 2 q8 7 16 0 M8 2 q8 7 16 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<ellipse cx=\"-28\" cy=\"14\" rx=\"6\" ry=\"4\" fill=\"#f472b6\"/><ellipse cx=\"28\" cy=\"14\" rx=\"6\" ry=\"4\" fill=\"#f472b6\"/>\n<path d=\"M-6 20 q6 5 12 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<text x=\"30\" y=\"-30\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"18\" fill=\"#1f1235\">z</text>\n<text x=\"40\" y=\"-42\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"13\" fill=\"#1f1235\">z</text>", "toast": "\n<path d=\"M-34 46 V-10 q-12 -4 -12 -18 q0 -22 46 -22 q46 0 46 22 q0 14 -12 18 V46 Z\" fill=\"#b45309\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<path d=\"M-26 40 V-14 q-10 -2 -10 -12 q0 -16 36 -16 q36 0 36 16 q0 10 -10 12 V40 Z\" fill=\"#fcd34d\"/>\n<circle cx=\"-12\" cy=\"2\" r=\"9\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"12\" cy=\"2\" r=\"9\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-12\" cy=\"2\" r=\"3\" fill=\"#1f1235\"/><circle cx=\"12\" cy=\"2\" r=\"3\" fill=\"#1f1235\"/>\n<circle cx=\"-22\" cy=\"18\" r=\"6\" fill=\"#ef4444\"/><circle cx=\"22\" cy=\"18\" r=\"6\" fill=\"#ef4444\"/>\n<ellipse cx=\"0\" cy=\"22\" rx=\"7\" ry=\"9\" fill=\"#1f1235\"/>\n<path d=\"M40 -40 l-10 18 h10 l-12 22\" fill=\"none\" stroke=\"#facc15\" stroke-width=\"5\" stroke-linejoin=\"round\"/>\n<path d=\"M-44 -30 l-6 10 h6 l-7 12\" fill=\"none\" stroke=\"#facc15\" stroke-width=\"4\" stroke-linejoin=\"round\"/>", "duck": "\n<circle cx=\"0\" cy=\"6\" r=\"40\" fill=\"#fde047\" stroke=\"#1f1235\" stroke-width=\"4\"/>\n<path d=\"M-6 -34 q4 -14 12 -2 q2 -12 10 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<circle cx=\"-15\" cy=\"-2\" r=\"11\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"15\" cy=\"-2\" r=\"11\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-20\" cy=\"-5\" r=\"3.5\" fill=\"#1f1235\"/><circle cx=\"19\" cy=\"2\" r=\"3.5\" fill=\"#1f1235\"/>\n<ellipse cx=\"0\" cy=\"22\" rx=\"22\" ry=\"9\" fill=\"#fb923c\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<path d=\"M-20 22 h40\" stroke=\"#1f1235\" stroke-width=\"2\"/>\n<text x=\"34\" y=\"-26\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"22\" fill=\"#ec4899\">?</text>\n<text x=\"-48\" y=\"-22\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"16\" fill=\"#3b82f6\">?</text>", "rock": "\n<path d=\"M-44 40 L-48 4 L-30 -30 L2 -42 L34 -28 L48 6 L40 40 Z\" fill=\"#a8a29e\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<path d=\"M-30 -14 l8 -4 M24 -18 l6 6 M-36 24 l10 4\" stroke=\"#78716c\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M-24 -6 l16 6 M24 -6 l-16 6\" stroke=\"#1f1235\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n<circle cx=\"-14\" cy=\"6\" r=\"4\" fill=\"#1f1235\"/><circle cx=\"14\" cy=\"6\" r=\"4\" fill=\"#1f1235\"/>\n<path d=\"M-14 28 q14 -12 28 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<path d=\"M30 -44 q8 -8 16 0 q-8 8 -16 0\" fill=\"#60a5fa\"/>", "fish": "\n<path d=\"M24 0 L50 -24 L46 0 L50 24 Z\" fill=\"#f97316\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<ellipse cx=\"-6\" cy=\"0\" rx=\"36\" ry=\"26\" fill=\"#fb923c\" stroke=\"#1f1235\" stroke-width=\"4\"/>\n<path d=\"M-14 -24 q10 -18 26 -4\" fill=\"#fdba74\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-22\" cy=\"-6\" r=\"11\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"-24\" cy=\"-4\" r=\"4\" fill=\"#1f1235\"/>\n<path d=\"M-40 10 q4 6 10 2\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M-4 4 q6 6 0 12 M8 4 q6 6 0 12\" fill=\"none\" stroke=\"#fde68a\" stroke-width=\"3\"/>\n<path d=\"M-46 -34 q4 6 0 10 M-36 -42 q4 6 0 10 M40 34 q-6 4 -10 0\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\" stroke-linecap=\"round\"/>", "ghost": "\n<path d=\"M-36 44 V-6 q0 -40 36 -40 q36 0 36 40 V44 l-12 -10 l-12 10 l-12 -10 l-12 10 l-12 -10 Z\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<ellipse cx=\"-13\" cy=\"-6\" rx=\"6\" ry=\"9\" fill=\"#1f1235\"/><ellipse cx=\"13\" cy=\"-6\" rx=\"6\" ry=\"9\" fill=\"#1f1235\"/>\n<circle cx=\"-11\" cy=\"-9\" r=\"2\" fill=\"#fff\"/><circle cx=\"15\" cy=\"-9\" r=\"2\" fill=\"#fff\"/>\n<ellipse cx=\"-24\" cy=\"8\" rx=\"6\" ry=\"4\" fill=\"#f9a8d4\"/><ellipse cx=\"24\" cy=\"8\" rx=\"6\" ry=\"4\" fill=\"#f9a8d4\"/>\n<path d=\"M-8 12 q8 8 16 0\" fill=\"#1f1235\"/><path d=\"M-3 16 q3 8 6 0\" fill=\"#f472b6\"/>"};
+const CRITTERS = {"blorbo": "\n<ellipse cx=\"0\" cy=\"8\" rx=\"46\" ry=\"38\" fill=\"#c084fc\" stroke=\"#1f1235\" stroke-width=\"4\"/>\n<ellipse cx=\"-14\" cy=\"20\" rx=\"20\" ry=\"10\" fill=\"#dcb8fd\"/>\n<path d=\"M-24 2 q8 7 16 0 M8 2 q8 7 16 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<ellipse cx=\"-28\" cy=\"14\" rx=\"6\" ry=\"4\" fill=\"#f472b6\"/><ellipse cx=\"28\" cy=\"14\" rx=\"6\" ry=\"4\" fill=\"#f472b6\"/>\n<path d=\"M-6 20 q6 5 12 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<text x=\"30\" y=\"-30\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"18\" fill=\"#1f1235\">z</text>\n<text x=\"40\" y=\"-42\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"13\" fill=\"#1f1235\">z</text>", "toast": "\n<path d=\"M-34 46 V-10 q-12 -4 -12 -18 q0 -22 46 -22 q46 0 46 22 q0 14 -12 18 V46 Z\" fill=\"#b45309\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<path d=\"M-26 40 V-14 q-10 -2 -10 -12 q0 -16 36 -16 q36 0 36 16 q0 10 -10 12 V40 Z\" fill=\"#fcd34d\"/>\n<circle cx=\"-12\" cy=\"2\" r=\"9\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"12\" cy=\"2\" r=\"9\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-12\" cy=\"2\" r=\"3\" fill=\"#1f1236\"/><circle cx=\"12\" cy=\"2\" r=\"3\" fill=\"#1f1236\"/>\n<circle cx=\"-22\" cy=\"18\" r=\"6\" fill=\"#ef4444\"/><circle cx=\"22\" cy=\"18\" r=\"6\" fill=\"#ef4444\"/>\n<ellipse cx=\"0\" cy=\"22\" rx=\"7\" ry=\"9\" fill=\"#1f1236\"/>\n<path d=\"M40 -40 l-10 18 h10 l-12 22\" fill=\"none\" stroke=\"#facc15\" stroke-width=\"5\" stroke-linejoin=\"round\"/>\n<path d=\"M-44 -30 l-6 10 h6 l-7 12\" fill=\"none\" stroke=\"#facc15\" stroke-width=\"4\" stroke-linejoin=\"round\"/>", "duck": "\n<circle cx=\"0\" cy=\"6\" r=\"40\" fill=\"#fde047\" stroke=\"#1f1235\" stroke-width=\"4\"/>\n<path d=\"M-6 -34 q4 -14 12 -2 q2 -12 10 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<circle cx=\"-15\" cy=\"-2\" r=\"11\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"15\" cy=\"-2\" r=\"11\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-20\" cy=\"-5\" r=\"3.5\" fill=\"#1f1236\"/><circle cx=\"19\" cy=\"2\" r=\"3.5\" fill=\"#1f1236\"/>\n<ellipse cx=\"0\" cy=\"22\" rx=\"22\" ry=\"9\" fill=\"#fb923c\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<path d=\"M-20 22 h40\" stroke=\"#1f1235\" stroke-width=\"2\"/>\n<text x=\"34\" y=\"-26\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"22\" fill=\"#ec4899\">?</text>\n<text x=\"-48\" y=\"-22\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"16\" fill=\"#3b82f6\">?</text>", "rock": "\n<path d=\"M-44 40 L-48 4 L-30 -30 L2 -42 L34 -28 L48 6 L40 40 Z\" fill=\"#a8a29e\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<path d=\"M-30 -14 l8 -4 M24 -18 l6 6 M-36 24 l10 4\" stroke=\"#78716c\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M-24 -6 l16 6 M24 -6 l-16 6\" stroke=\"#1f1235\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n<circle cx=\"-14\" cy=\"6\" r=\"4\" fill=\"#1f1236\"/><circle cx=\"14\" cy=\"6\" r=\"4\" fill=\"#1f1236\"/>\n<path d=\"M-14 28 q14 -12 28 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<path d=\"M30 -44 q8 -8 16 0 q-8 8 -16 0\" fill=\"#60a5fa\"/>", "fish": "\n<path d=\"M24 0 L50 -24 L46 0 L50 24 Z\" fill=\"#f97316\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<ellipse cx=\"-6\" cy=\"0\" rx=\"36\" ry=\"26\" fill=\"#fb923c\" stroke=\"#1f1235\" stroke-width=\"4\"/>\n<path d=\"M-14 -24 q10 -18 26 -4\" fill=\"#fdba74\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-22\" cy=\"-6\" r=\"11\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"-24\" cy=\"-4\" r=\"4\" fill=\"#1f1236\"/>\n<path d=\"M-40 10 q4 6 10 2\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M-4 4 q6 6 0 12 M8 4 q6 6 0 12\" fill=\"none\" stroke=\"#fde68a\" stroke-width=\"3\"/>\n<path d=\"M-46 -34 q4 6 0 10 M-36 -42 q4 6 0 10 M40 34 q-6 4 -10 0\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\" stroke-linecap=\"round\"/>", "ghost": "\n<path d=\"M-36 44 V-6 q0 -40 36 -40 q36 0 36 40 V44 l-12 -10 l-12 10 l-12 -10 l-12 10 l-12 -10 Z\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<ellipse cx=\"-13\" cy=\"-6\" rx=\"6\" ry=\"9\" fill=\"#1f1236\"/><ellipse cx=\"13\" cy=\"-6\" rx=\"6\" ry=\"9\" fill=\"#1f1236\"/>\n<circle cx=\"-11\" cy=\"-9\" r=\"2\" fill=\"#fff\"/><circle cx=\"15\" cy=\"-9\" r=\"2\" fill=\"#fff\"/>\n<ellipse cx=\"-24\" cy=\"8\" rx=\"6\" ry=\"4\" fill=\"#f9a8d4\"/><ellipse cx=\"24\" cy=\"8\" rx=\"6\" ry=\"4\" fill=\"#f9a8d4\"/>\n<path d=\"M-8 12 q8 8 16 0\" fill=\"#1f1235\"/><path d=\"M-3 16 q3 8 6 0\" fill=\"#f472b6\"/>"};
 const DROPS = [
  {
   "id": "2027-01",
@@ -907,7 +925,7 @@ function cardHtml(p){
         ${p.badge ? `<span class="badge ${p.badge}">${p.badge}</span>` : ""}
         <img src="${p.image}" alt="${p.name}" loading="lazy">
         ${p.imageBack ? `<img class="back" src="${p.imageBack}" alt="${p.name}, back" loading="lazy"><span class="flip">↻ Hover for back</span>` : ""}
-        ${st.soldOut ? "" : `<span class="quick">👀 Quick look</span>`}
+        ${st.soldOut ? "" : `<span class="quick">${p.photo ? "📸 See the real thing" : "👀 Quick look"}</span>`}
       </div>
       <div class="body">
         <div class="meta">${p.finish || p.typeLabel} · starring ${p.critter}</div>
@@ -934,7 +952,9 @@ $("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.ta
 function quickView(id){
   const p = PRODUCTS.find(x => x.id === id);
   openModal(`
-    <div class="pic" style="--tint:${tint(p.color)}">${p.imageBack
+    <div class="pic" style="--tint:${tint(p.color)}">${p.photo
+      ? `<div class="views"><figure><img src="${p.photo}" alt="${p.name}, product preview" style="width:100%;border-radius:12px"><figcaption>📸 What you'll get</figcaption></figure><figure><img src="${p.image}" alt="${p.name}, design" style="width:100%"><figcaption>The design</figcaption></figure></div>`
+      : p.imageBack
       ? `<div class="views"><figure><img src="${p.image}" alt="${p.name}, front" style="width:100%"><figcaption>Front</figcaption></figure><figure><img src="${p.imageBack}" alt="${p.name}, back" style="width:100%"><figcaption>Back</figcaption></figure></div>`
       : `<img src="${p.image}" alt="${p.name}" style="width:100%">`}</div>
     <div class="info">
@@ -947,6 +967,7 @@ function quickView(id){
       ${(st => st.ok ? `<button class="btn pink full add" data-add="${p.id}">Add to cart · ${money(p.price)}</button>`
         : `<button class="btn full add locked" disabled>${st.label}</button>`)(buyState(p))}
       ${p.drop ? `<div class="meta">🔥 Limited drop: ${dropById(p.drop).name}. Gone when the timer hits zero.</div>` : ""}
+      ${p.photo ? `<div class="meta">📸 Preview from our print partner. ${p.washed || /garment-dyed|Comfort/i.test(p.description) ? "Washed and garment-dyed colors vary a little from piece to piece, so yours is one of a kind." : "Screen colors can look slightly different in person."}</div>` : ""}
       <div class="meta">🚚 Free shipping over $60 · 🧵 Printed just for you</div>
     </div>`);
 }
