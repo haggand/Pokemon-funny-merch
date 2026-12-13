@@ -530,7 +530,7 @@ function addToCart(id, btn){
   }
   const line = cart.find(l => l.id === id && l.size === picked[id]);
   line ? line.qty++ : cart.push({id, size: picked[id], qty: 1});
-  saveCart(); beep(660, .07, "triangle"); setTimeout(() => beep(990, .09, "triangle"), 70);
+  saveCart(); track("cart"); beep(660, .07, "triangle"); setTimeout(() => beep(990, .09, "triangle"), 70);
   const c = $("#cartCount"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
   if (btn){ const old = btn.textContent; btn.textContent = "Added! 🎉"; setTimeout(() => btn.textContent = old, 1100); }
   toast(`${p.name} (${picked[id]}) added`, "View cart", openCart);
@@ -582,6 +582,32 @@ $("#scrim").onclick = () => { closeCart(); closeModal(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeCart(); closeModal(); } });
 /* ---------- checkout (Stripe, fulfilled by Printify) ---------- */
 const CHECKOUT_URL = /*__CHECKOUT_URL__*/"";
+/* ---------- visit counter (no cookies, no personal data) ----------
+   Works out which app sent the shopper (Instagram, TikTok, ...) and counts
+   visits, game plays, add-to-carts and checkouts per app in the checkout worker. */
+const SOURCE = (() => {
+  const q = new URLSearchParams(location.search);
+  const tag = (q.get("ref") || q.get("utm_source") || "").toLowerCase();
+  const ua = navigator.userAgent, ref = document.referrer;
+  let src = "";
+  if (/^(ig|insta|instagram)/.test(tag) || /Instagram/.test(ua) || /instagram\.com/.test(ref)) src = "instagram";
+  else if (/^(tt|tiktok)/.test(tag) || /musical_ly|TikTok|BytedanceWebview|trill/i.test(ua) || /tiktok\.com/.test(ref)) src = "tiktok";
+  else if (/^(fb|facebook)/.test(tag) || /FBAN|FBAV/.test(ua) || /facebook\.com/.test(ref)) src = "facebook";
+  else if (tag) src = tag.replace(/[^a-z0-9_-]/g, "").slice(0, 20) || "other";
+  else if (/google\./.test(ref)) src = "google";
+  else if (ref && !ref.startsWith(location.origin)) src = "other-site";
+  // The app that first brought them in keeps the credit for 7 days.
+  const saved = store.get("mcm_src", null);
+  if (saved && Date.now() - saved.t < 7 * 864e5 && !(src && saved.s === "direct")) return saved.s;
+  const s = src || "direct";
+  store.set("mcm_src", {s, t: Date.now()});
+  return s;
+})();
+function track(event){
+  if (!CHECKOUT_URL || /^(localhost|127\.)/.test(location.hostname) || new URLSearchParams(location.search).has("now")) return;
+  try { navigator.sendBeacon(CHECKOUT_URL + "/t", JSON.stringify({e: event, s: SOURCE})); } catch {}
+}
+try { if (!sessionStorage.getItem("mcm_v")){ sessionStorage.setItem("mcm_v", "1"); track("visit"); } } catch { track("visit"); }
 $("#checkout").onclick = async () => {
   if (!cart.length) return;
   const btn = $("#checkout");
@@ -595,11 +621,12 @@ $("#checkout").onclick = async () => {
         <button class="btn full" onclick="closeModal()">Keep browsing</button></div>`);
     return;
   }
+  track("checkout");
   btn.disabled = true; btn.textContent = "Opening secure checkout… 🔒";
   try {
     const res = await fetch(CHECKOUT_URL + "/checkout", {
       method: "POST", headers: {"content-type": "application/json"},
-      body: JSON.stringify({items: cart, promo: promo === CODE ? CODE : "", returnUrl: location.origin + location.pathname})
+      body: JSON.stringify({items: cart, promo: promo === CODE ? CODE : "", source: SOURCE, returnUrl: location.origin + location.pathname})
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.url) throw new Error(data.error || "Checkout is taking a nap. Please try again in a minute.");
@@ -692,6 +719,7 @@ function whack(h){
   $("#score").textContent = score;
 }
 function startGame(){
+  track("game");
   score = 0; timeLeft = GAME_TIME; playing = true;
   $("#score").textContent = 0; $("#time").textContent = timeLeft; $("#timebar").style.width = "100%";
   $("#overlay").classList.add("hidden");
@@ -718,6 +746,7 @@ function endGame(){
   holes.forEach(h => h.classList.remove("up"));
   $("#overlay").classList.remove("hidden");
   if (score >= GOAL){
+    track("win");
     store.set("mcm_won", true);
     $("#ovTitle").textContent = `🎉 ${score} points! You won!`;
     $("#ovText").textContent = "Here's 10% off your order. The critters are proud of you.";
