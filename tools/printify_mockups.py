@@ -83,7 +83,7 @@ def main():
             vs = call("GET", f"/catalog/blueprints/{key[0]}/print_providers/{key[1]}/variants.json")
             areas_cache[key] = {v["id"]: {p["position"]: p for p in v.get("placeholders", [])}
                                 for v in vs.get("variants", vs)}
-        bad = []
+        bad, dpis = [], []
         for area in prod.get("print_areas", []):
             vid = next((v for v in area["variant_ids"] if v in areas_cache[key]), None)
             sizes = areas_cache[key].get(vid, {})
@@ -94,6 +94,9 @@ def main():
                 for img in ph.get("images", []):
                     if not img.get("width") or not img.get("height"):
                         continue
+                    # Print areas are measured in pixels at 300 DPI.
+                    dpi = 300 * img["width"] / (img["scale"] * spec["width"]) if img.get("scale") else 0
+                    dpis.append((ph["position"], round(dpi)))
                     left, top, right, bottom = box(img, spec["width"], spec["height"])
                     if left < -0.001 or top < -0.001 or right > 1.001 or bottom > 1.001:
                         bad.append(f"{ph['position']}: design spans x {left:.2f}..{right:.2f}, "
@@ -103,6 +106,18 @@ def main():
         status = "OK" if not bad else ("FIXED" if fix else "CLIPPED")
         lines.append(f"- **{row['id']}** ({prod['title']}): {status}")
         lines += [f"  - {b}" for b in bad]
+        lines.append(f"  - blank {prod['blueprint_id']} / provider {prod['print_provider_id']}, "
+                     "DPI " + ", ".join(f"{pos} {d}" + (" (LOW)" if d < 150 else "") for pos, d in sorted(set(dpis))))
+        on = [v for v in prod.get("variants", []) if v.get("is_enabled")]
+        sold = [v for v in on if row["printify_color"].lower() in str(v.get("title", "")).lower()]
+        costs = sorted({v.get("cost", 0) for v in sold})
+        lines.append(f"  - {len(sold)} enabled {row['printify_color']} variants "
+                     f"({', '.join(v['title'].split(' / ')[-1] for v in sold)}); "
+                     f"cost ${costs[0]/100:.2f}-${costs[-1]/100:.2f}" if costs else
+                     f"  - NO enabled variants in {row['printify_color']} ({len(on)} enabled in total)")
+        bad_sizes = [v["title"] for v in sold if not v.get("is_available", True)]
+        if bad_sizes:
+            lines.append(f"  - out of stock at provider: {', '.join(bad_sizes)}")
         if bad and fix:
             areas = [{
                 "variant_ids": a["variant_ids"],
