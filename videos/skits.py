@@ -66,7 +66,26 @@ def subtitle(f, text):
     place(f, text_cached(text, sz, '#ffffff'), W / 2, 1690)
 
 
-def skit(name, bold, kind, cast, lines, items, header, header_line, chords, bpm, owner, end_word=None, end_color='#ef4444'):
+def sauced(img):
+    """Copy of a critter image with tomato-sauce smears around the mouth (offsets from image centre)."""
+    img = img.copy()
+    d = ImageDraw.Draw(img)
+    cx, cy = img.width / 2, img.height / 2
+    s = img.width / 440
+    red, dark = '#dc2626', '#991b1b'
+    def blob(x, y, rx, ry, c=red):
+        d.ellipse([cx + (x - rx) * s, cy + (y - ry) * s, cx + (x + rx) * s, cy + (y + ry) * s], fill=c)
+    # smear across beak corner (left) + drip
+    blob(-92, 62, 34, 20); blob(-70, 78, 22, 16); blob(-98, 92, 9, 22, dark); blob(-98, 112, 10, 10, dark)
+    # right corner splat
+    blob(78, 92, 24, 15); blob(96, 80, 10, 8)
+    # cheek dot + forehead fleck
+    blob(104, 20, 13, 11); blob(-40, -110, 8, 7)
+    blob(-100, 56, 7, 5, '#fecaca'); blob(72, 88, 5, 4, '#fecaca')  # glints
+    return img
+
+
+def skit(name, bold, kind, cast, lines, items, header, header_line, chords, bpm, owner, end_word=None, end_color='#ef4444', sauce=()):
     """cast: {'A': cid, 'B': cid}. lines: (who, text, spoken, shot) with who in A/B, or ('CARD', text, None, None)."""
     voices, t, timeline = {}, 0.35, []
     for who, text, spoken, shot in lines:
@@ -107,7 +126,10 @@ def skit(name, bold, kind, cast, lines, items, header, header_line, chords, bpm,
             dy = -18 * abs(math.sin(tt * 9)) if talk else 4 * math.sin(tt * 2 + ord(w))
             if cid == 'ghost':
                 dy -= 30 + 15 * math.sin(tt * 3)
-            place(f, critter(cid, 440, eyes, 'open' if talk else 'closed'), x, y + dy, 1, 1, (6 if w == 'A' else -6) if talk else 0)
+            im = critter(cid, 440, eyes, 'open' if talk else 'closed')
+            if cid in sauce:
+                im = sauced(im)
+            place(f, im, x, y + dy, 1, 1, (6 if w == 'A' else -6) if talk else 0)
         if end_word and tt >= T_SLAM:
             slam(f, (tt - T_SLAM - 0.05) / 0.25, text_cached(end_word, fit_size(end_word, 960, 170, 80), end_color), W / 2, 640, -3)
             flash(f, tt, T_SLAM, 0.15, 0.5)
@@ -151,7 +173,7 @@ SKITS = {
         ('B', 'what leftovers?', 'What leftovers?', 'cu'),
         ('A', "you have sauce on your face.", 'You have sauce on your face.', 'cu'),
         ('B', "it's a design choice.", "It's a design choice.", 'cu'),
-    ], ['duck-tee', 'toast-tee'], 'roommate drama fits', 'Roommate drama fits.', ['F', 'C', 'Am', 'G'], 120, 'duck'),
+    ], ['duck-tee', 'toast-tee'], 'roommate drama fits', 'Roommate drama fits.', ['F', 'C', 'Am', 'G'], 120, 'duck', sauce=('duck',)),
     'k3': lambda: skit('b4_k3_spot_me', True, 'gym', {'A': 'fish', 'B': 'rock'}, [
         ('A', 'bro. spot me.', 'Bro. Spot me.', 'wide'),
         ('B', "there's no weight on the bar.", "There's no weight on the bar.", 'cu'),
