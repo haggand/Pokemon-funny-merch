@@ -72,7 +72,7 @@ def main():
     with open(ROOT / "data" / "printify.csv", newline="", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if r["printify_product_id"].strip()]
 
-    areas_cache = {}
+    areas_cache, blanks = {}, {}
     lines = ["# Printify print-area check", ""]
     changed = []
     for row in rows:
@@ -106,6 +106,11 @@ def main():
         status = "OK" if not bad else ("FIXED" if fix else "CLIPPED")
         lines.append(f"- **{row['id']}** ({prod['title']}): {status}")
         lines += [f"  - {b}" for b in bad]
+        if prod["blueprint_id"] not in blanks:
+            bp = call("GET", f"/catalog/blueprints/{prod['blueprint_id']}.json")
+            blanks[prod["blueprint_id"]] = bp
+            desc = " ".join(str(bp.get("description", "")).replace("<", " <").split())
+            lines.append(f"  - BLANK {bp.get('title')} | {bp.get('brand')} {bp.get('model')} | {desc[:700]}")
         lines.append(f"  - blank {prod['blueprint_id']} / provider {prod['print_provider_id']}, "
                      "DPI " + ", ".join(f"{pos} {d}" + (" (LOW)" if d < 150 else "") for pos, d in sorted(set(dpis))))
         on = [v for v in prod.get("variants", []) if v.get("is_enabled")]
