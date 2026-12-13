@@ -204,6 +204,7 @@ footer .fine{opacity:.6;margin-top:24px}
 .modal .pic{background:var(--tint,#fff3f8);display:grid;place-items:center;border-right:4px solid var(--ink);padding:20px}
 .modal .info{padding:28px;display:flex;flex-direction:column;gap:14px;position:relative}
 .modal .info .x{position:absolute;top:14px;right:14px}
+.modal .info > .meta:first-of-type{padding-right:48px}
 @media(max-width:700px){.modal .panel{grid-template-columns:1fr}.modal .pic{border-right:0;border-bottom:4px solid var(--ink)}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:#fff;padding:14px 22px;
   border-radius:999px;font-weight:800;z-index:90;visibility:hidden;transition:transform .3s,visibility .3s cubic-bezier(.2,.9,.3,1.3);display:flex;gap:10px;align-items:center}
@@ -471,7 +472,7 @@ function cardHtml(p){
         ${p.badge ? `<span class="badge ${p.badge}">${p.badge}</span>` : ""}
         <img src="${p.image}" alt="${p.name}" loading="lazy">
         ${p.imageBack ? `<img class="back" src="${p.imageBack}" alt="${p.name}, back" loading="lazy"><span class="flip">↻ Hover for back</span>` : ""}
-        ${st.soldOut ? "" : `<span class="quick">👀 Quick look</span>`}
+        ${st.soldOut ? "" : `<span class="quick">${p.photo ? "📸 See the real thing" : "👀 Quick look"}</span>`}
       </div>
       <div class="body">
         <div class="meta">${p.finish || p.typeLabel} · starring ${p.critter}</div>
@@ -498,7 +499,9 @@ $("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.ta
 function quickView(id){
   const p = PRODUCTS.find(x => x.id === id);
   openModal(`
-    <div class="pic" style="--tint:${tint(p.color)}">${p.imageBack
+    <div class="pic" style="--tint:${tint(p.color)}">${p.photo
+      ? `<div class="views"><figure><img src="${p.photo}" alt="${p.name}, product preview" style="width:100%;border-radius:12px"><figcaption>📸 What you'll get</figcaption></figure><figure><img src="${p.image}" alt="${p.name}, design" style="width:100%"><figcaption>The design</figcaption></figure></div>`
+      : p.imageBack
       ? `<div class="views"><figure><img src="${p.image}" alt="${p.name}, front" style="width:100%"><figcaption>Front</figcaption></figure><figure><img src="${p.imageBack}" alt="${p.name}, back" style="width:100%"><figcaption>Back</figcaption></figure></div>`
       : `<img src="${p.image}" alt="${p.name}" style="width:100%">`}</div>
     <div class="info">
@@ -511,6 +514,7 @@ function quickView(id){
       ${(st => st.ok ? `<button class="btn pink full add" data-add="${p.id}">Add to cart · ${money(p.price)}</button>`
         : `<button class="btn full add locked" disabled>${st.label}</button>`)(buyState(p))}
       ${p.drop ? `<div class="meta">🔥 Limited drop: ${dropById(p.drop).name}. Gone when the timer hits zero.</div>` : ""}
+      ${p.photo ? `<div class="meta">📸 Preview from our print partner. ${p.washed || /garment-dyed|Comfort/i.test(p.description) ? "Washed and garment-dyed colors vary a little from piece to piece, so yours is one of a kind." : "Screen colors can look slightly different in person."}</div>` : ""}
       <div class="meta">🚚 Free shipping over $60 · 🧵 Printed just for you</div>
     </div>`);
 }
