@@ -284,7 +284,9 @@ def sticker_design(p):
 
 
 def case_design(p):
-    """Full-bleed phone case art, 360 x 740 (top-left kept calm for the camera cutout).
+    """Full-bleed phone case art, 460 x 740: the 360-wide middle is the case's back, the
+    extra 50 on each side wraps round the edges (Printify tough cases: 1152 x 1853 area).
+    The top-left is kept calm for the camera cutout.
 
     style "burst": big critter on sunburst rays with the slogan above and below.
     style "pattern": stripes, sparkles and mini critters, a big critter with a speech
@@ -296,9 +298,9 @@ def case_design(p):
     lines = [html.escape(l) for l in split_lines(p["slogan"])]
     if p.get("style") == "pattern":
         rnd = random.Random(4)
-        out = ['<rect width="360" height="740" fill="#fff1e6"/>']
+        out = ['<rect x="-50" width="460" height="740" fill="#fff1e6"/>']
         out += [f'<rect x="{x}" y="-200" width="26" height="1200" fill="#ffe2cc" transform="rotate(30 180 370)"/>'
-                for x in range(-400, 800, 64)]
+                for x in range(-450, 850, 64)]
         for _ in range(26):
             x, y, k = rnd.randint(10, 350), rnd.randint(200, 730), rnd.uniform(.5, 1.1)
             if 330 < y < 560 and 40 < x < 320:
@@ -317,7 +319,7 @@ def case_design(p):
                    + (f'<text x="180" y="556" text-anchor="middle" {FONT} font-size="34" fill="#fcd34d" stroke="{INK}" stroke-width="7" paint-order="stroke">{top}</text>' if top else "")
                    + f'<text x="180" y="{612 if top else 588}" text-anchor="middle" {FONT} font-size="{fit(bottom, 290, 42)}" fill="#fff8ee" stroke="{INK}" '
                    f'stroke-width="8" paint-order="stroke">{bottom}</text></g>')
-        return "\n".join(out), (360, 740)
+        return f'<g transform="translate(50 0)">{"".join(out)}</g>', (460, 740)
     rays = "".join(f'<path d="M0 0 L{900 * math.cos(math.radians(a)):.0f} {900 * math.sin(math.radians(a)):.0f} '
                    f'L{900 * math.cos(math.radians(a + 9)):.0f} {900 * math.sin(math.radians(a + 9)):.0f} Z" fill="#b91c1c" opacity=".55"/>'
                    for a in range(0, 360, 18))
@@ -325,9 +327,10 @@ def case_design(p):
     size = min(fit(top, 320, 56) if top else 56, fit(bottom, 320, 56))
     text = lambda t, y: (f'<text x="180" y="{y}" text-anchor="middle" {FONT} font-size="{size}" fill="#fcd34d" stroke="{INK}" '
                          f'stroke-width="10" paint-order="stroke">{t}</text>')
-    return (f'<rect width="360" height="740" fill="#ea580c"/><g transform="translate(180 430)">{rays}</g>'
+    return ('<g transform="translate(50 0)">'
+            f'<rect x="-50" width="460" height="740" fill="#ea580c"/><g transform="translate(180 430)">{rays}</g>'
             f'<g transform="translate(180 440) scale(2.6)">{crit}</g>'
-            + (text(top, 262) if top else "") + text(bottom, 660)), (360, 740)
+            + (text(top, 262) if top else "") + text(bottom, 660) + '</g>'), (460, 740)
 
 
 def design(p):
@@ -373,7 +376,7 @@ def product_svg(p, side="front"):
 <ellipse cx="150" cy="288" rx="70" ry="7" fill="#000" opacity=".1"/>
 <g transform="rotate(-6 150 150) translate(87 20) scale(0.35)">
 <clipPath id="cc-{p['id']}"><rect width="360" height="740" rx="58"/></clipPath>
-<g clip-path="url(#cc-{p['id']})">{art}</g>
+<g clip-path="url(#cc-{p['id']})"><g transform="translate(-50 0)">{art}</g></g>
 <rect width="360" height="740" rx="58" fill="none" stroke="{INK}" stroke-width="12"/>
 <rect x="22" y="22" width="150" height="160" rx="38" fill="{INK}"/>{lens}<circle cx="134" cy="48" r="7" fill="#fde68a"/>
 </g></svg>"""
