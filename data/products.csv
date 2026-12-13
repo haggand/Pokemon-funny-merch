@@ -1,13 +1,13 @@
 id,name,type,critter,color,slogan,price,compare_at,badge,description
-nap-tee,I Choose Naps Tee,tee,blorbo,#ffd6e8,I CHOOSE NAPS,26,,Bestseller,"Blorbo has never won a battle, but has never lost a nap. Soft 100% cotton, printed on demand."
-toast-tee,Shocked & Toasted Tee,tee,toast,#f3ead8,SHOCKED & TOASTED,26,32,Sale,"Sparky Toast plugged himself in once. Never again. Unisex fit, pre-shrunk cotton."
+nap-tee,I Choose Naps Tee,tee,blorbo,#ffd6e8,I CHOOSE NAPS,26,,,"Blorbo has never won a battle, but has never lost a nap. Soft 100% cotton, printed on demand."
+toast-tee,Shocked & Toasted Tee,tee,toast,#f3ead8,SHOCKED & TOASTED,26,,,"Sparky Toast plugged himself in once. Never again. Unisex fit, pre-shrunk cotton."
 duck-tee,Headache.exe Tee,tee,duck,#b4c0cf,HEADACHE.EXE,28,,New,"Derp Duck is trying his best. His best is not good. Soft, lightweight Bella+Canvas 100% cotton tee."
 rock-tee,Mood: Rock Bottom Tee,tee,rock,#b5dcc6,MOOD: ROCK BOTTOM,26,,,"Grumpus is a rock. Grumpus is upset about it. Soft, lightweight heathered Bella+Canvas tee."
-ghost-hoodie,Boo-tiful Day to Stay In Hoodie,hoodie,ghost,#c6dcef,STAY IN. BOO.,52,62,Sale,"Ghosty is an introvert and so are you. Fleece-lined, kangaroo pocket for snacks."
-fish-hoodie,Peak Performance Hoodie,hoodie,fish,#6f9ad6,PEAK PERFORMANCE,55,,Bestseller,Floppy Fish uses Splash. Nothing happens. Still believes. Cozy midweight fleece.
+ghost-hoodie,Boo-tiful Day to Stay In Hoodie,hoodie,ghost,#c6dcef,STAY IN. BOO.,52,,,"Ghosty is an introvert and so are you. Fleece-lined, kangaroo pocket for snacks."
+fish-hoodie,Peak Performance Hoodie,hoodie,fish,#6f9ad6,PEAK PERFORMANCE,55,,,Floppy Fish uses Splash. Nothing happens. Still believes. Cozy midweight fleece.
 nap-hoodie,Do Not Disturb Hoodie,hoodie,blorbo,#fbcfe8,DO NOT DISTURB,52,,,"Built for naps, couches and avoiding responsibilities. Cozy cotton-blend fleece, classic unisex fit (size up for the oversized look)."
 toast-sweats,Toasty Legs Sweatpants,sweatpants,toast,#f6c7a9,TOASTY,58,,New,"Keep your legs as warm as a freshly zapped slice of bread. Garment-dyed 100% cotton fleece by Comfort Colors, relaxed fit with cuffed ankles."
-ghost-sweats,Haunted Couch Sweatpants,sweatpants,ghost,#aab9dd,HAUNTED,58,66,Sale,"Ghosty lives in these now. Soft garment-dyed cotton fleece joggers by Comfort Colors, relaxed fit."
+ghost-sweats,Haunted Couch Sweatpants,sweatpants,ghost,#aab9dd,HAUNTED,58,,,"Ghosty lives in these now. Soft garment-dyed cotton fleece joggers by Comfort Colors, relaxed fit."
 rock-sweats,Unbothered Sweatpants,sweatpants,rock,#efe6d2,UNBOTHERED,58,,,"Grumpus approved. Garment-dyed cotton fleece by Comfort Colors. Relaxed fit, drawstring waist, zero motivation."
-fish-shorts,Splash Zone Shorts,shorts,fish,#a9d3f0,SPLASH ZONE,44,,Bestseller,Floppy Fish's summer flop collection. Garment-dyed cotton fleece sweat shorts by Comfort Colors with a drawstring waist and pockets.
-duck-shorts,Confused Summer Shorts,shorts,duck,#f6c7a9,???,44,50,Sale,Derp Duck forgot what pants are. Garment-dyed cotton fleece sweat shorts by Comfort Colors with a drawstring waist and pockets.
+fish-shorts,Splash Zone Shorts,shorts,fish,#a9d3f0,SPLASH ZONE,44,,,Floppy Fish's summer flop collection. Garment-dyed cotton fleece sweat shorts by Comfort Colors with a drawstring waist and pockets.
+duck-shorts,Confused Summer Shorts,shorts,duck,#f6c7a9,???,44,,,Derp Duck forgot what pants are. Garment-dyed cotton fleece sweat shorts by Comfort Colors with a drawstring waist and pockets.

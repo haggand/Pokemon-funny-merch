@@ -67,7 +67,7 @@ Then enter `memecrittermart.com` as the custom domain, wait for the DNS check to
 - Announcement bar and free-shipping progress bar in the cart (nudges bigger orders)
 - One clear primary CTA per section, sticky header with live cart count
 - Size picker and add-to-cart right on each product card, plus quick-view modal
-- Sale prices with strike-through, Bestseller/New badges
+- New and Limited badges (only use a strike-through `compare_at` price if the item really sold at that price before)
 - Gamified discount (Critter Catch) with copy/apply-to-cart for the code
 - Reviews, perks, FAQ and newsletter signup
 - Mobile-first layout, respects reduced-motion settings
