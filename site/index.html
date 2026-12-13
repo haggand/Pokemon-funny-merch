@@ -238,6 +238,13 @@ footer .fine{opacity:.6;margin-top:24px}
 .views figure{margin:0;text-align:center;font-weight:800;font-size:.85rem}
 .vault .card .pic img{filter:grayscale(.9);opacity:.55}
 .vault .badge{background:#9ca3af}
+/* Roast Daily collection */
+.roast-sec{background:#fff1e6;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink);
+  background-image:radial-gradient(rgba(240,90,28,.14) 2px,transparent 2px);background-size:22px 22px}
+.roast-head{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-bottom:26px}
+.roast-head .mascot{width:120px;flex:none;animation:bob 3s ease-in-out infinite}
+.roast-head h2{font-size:clamp(2rem,4vw,2.9rem)}
+.roast-head p{margin:8px 0 0;font-size:1.05rem;max-width:620px}
 .vault .card:hover{transform:none}
 .vault .pic::after{content:"SOLD OUT";position:absolute;inset:auto 8% 40% 8%;text-align:center;font-family:Fredoka;font-weight:700;
   font-size:2rem;color:#ef4444;border:4px solid #ef4444;border-radius:14px;background:rgba(255,255,255,.85);transform:rotate(-12deg)}
@@ -258,7 +265,7 @@ footer .fine{opacity:.6;margin-top:24px}
 
 <header><div class="wrap nav">
   <a class="logo" href="#top" id="logo"><span id="logoArt"></span>Meme Critter <b>Mart</b></a>
-  <nav><a href="#shop">Shop</a><a href="#drop">🔥 Drop</a><a href="#vault">Vault</a><a href="#game">Win 10% off</a><a href="#reviews">Why us</a><a href="#faq">FAQ</a></nav>
+  <nav><a href="#shop">Shop</a><a href="#drop">🔥 Drop</a><a href="#roast">Roast Daily</a><a href="#vault">Vault</a><a href="#game">Win 10% off</a><a href="#reviews">Why us</a><a href="#faq">FAQ</a></nav>
   <button class="btn small cart-btn" id="openCart" aria-label="Open cart">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
 </div></header>
 
@@ -286,6 +293,18 @@ footer .fine{opacity:.6;margin-top:24px}
     <div class="chips" id="chips"></div>
   </div>
   <div class="grid" id="grid"></div>
+</div></section>
+
+<section id="roast" class="roast-sec"><div class="wrap">
+  <div class="roast-head">
+    <div class="mascot" id="roastMascot"></div>
+    <div>
+      <span class="drop-kicker">🔥 As seen in the daily roast videos</span>
+      <h2>Roast Daily collection</h2>
+      <p>Roasty roasts everyone's favorite pocket monsters every morning. Now you can wear the trash talk. Tees, a hoodie and stickers, printed just for you.</p>
+    </div>
+  </div>
+  <div class="grid" id="roastGrid"></div>
 </div></section>
 
 <section id="drop" class="drop-sec" hidden><div class="wrap">
@@ -421,7 +440,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "collection": null
  },
  {
   "id": "toast-tee",
@@ -443,7 +463,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "collection": null
  },
  {
   "id": "duck-tee",
@@ -465,7 +486,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "collection": null
  },
  {
   "id": "rock-tee",
@@ -487,7 +509,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "collection": null
  },
  {
   "id": "ghost-hoodie",
@@ -509,7 +532,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "collection": null
  },
  {
   "id": "fish-hoodie",
@@ -531,7 +555,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "collection": null
  },
  {
   "id": "nap-hoodie",
@@ -553,7 +578,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "collection": null
  },
  {
   "id": "toast-sweats",
@@ -575,7 +601,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "collection": null
  },
  {
   "id": "ghost-sweats",
@@ -597,7 +624,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "collection": null
  },
  {
   "id": "rock-sweats",
@@ -619,7 +647,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "collection": null
  },
  {
   "id": "fish-shorts",
@@ -641,7 +670,8 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "collection": null
  },
  {
   "id": "duck-shorts",
@@ -663,7 +693,117 @@ const PRODUCTS = [
    "L",
    "XL",
    "2XL"
-  ]
+  ],
+  "collection": null
+ },
+ {
+  "id": "roast-nomon-tee",
+  "name": "No Mon Is Safe Tee",
+  "type": "tee",
+  "typeLabel": "T-Shirt",
+  "critter": "Roasty",
+  "critterKey": "flame",
+  "color": "#f3ead8",
+  "slogan": "NO MON IS SAFE",
+  "price": 27.0,
+  "compareAt": null,
+  "badge": "New",
+  "description": "Roasty has notes. On you. On your team. On your entire playthrough. Soft unisex cotton, printed to order.",
+  "image": "assets/art/roast-nomon-tee.svg",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "collection": "roast"
+ },
+ {
+  "id": "roast-skill-tee",
+  "name": "Skill Issue Tee",
+  "type": "tee",
+  "typeLabel": "T-Shirt",
+  "critter": "Roasty",
+  "critterKey": "flame",
+  "color": "#e3e3e3",
+  "slogan": "TOTAL SKILL ISSUE",
+  "price": 27.0,
+  "compareAt": null,
+  "badge": "New",
+  "description": "For when you lose to the first gym and blame the controller. Roasty saw everything. Soft unisex cotton.",
+  "image": "assets/art/roast-skill-tee.svg",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "collection": "roast"
+ },
+ {
+  "id": "roast-daily-hoodie",
+  "name": "Roasted Daily Hoodie",
+  "type": "hoodie",
+  "typeLabel": "Hoodie",
+  "critter": "Roasty",
+  "critterKey": "flame",
+  "color": "#c6dcef",
+  "slogan": "ROASTED DAILY",
+  "price": 54.0,
+  "compareAt": null,
+  "badge": "New",
+  "description": "Fresh roasts every morning, warm hoodie all day. Midweight fleece, kangaroo pocket, made to order.",
+  "image": "assets/art/roast-daily-hoodie.svg",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "collection": "roast"
+ },
+ {
+  "id": "roast-nomon-sticker",
+  "name": "No Mon Is Safe Sticker",
+  "type": "sticker",
+  "typeLabel": "Sticker",
+  "critter": "Roasty",
+  "critterKey": "flame",
+  "color": "#fff8ee",
+  "slogan": "NO MON IS SAFE",
+  "price": 5.0,
+  "compareAt": null,
+  "badge": null,
+  "description": "Slap Roasty on your laptop, water bottle or Switch case. Glossy vinyl, made to order.",
+  "image": "assets/art/roast-nomon-sticker.svg",
+  "sizes": [
+   "3 in",
+   "4 in"
+  ],
+  "collection": "roast"
+ },
+ {
+  "id": "roast-skill-sticker",
+  "name": "Skill Issue Sticker",
+  "type": "sticker",
+  "typeLabel": "Sticker",
+  "critter": "Roasty",
+  "critterKey": "flame",
+  "color": "#fff8ee",
+  "slogan": "TOTAL SKILL ISSUE",
+  "price": 5.0,
+  "compareAt": null,
+  "badge": null,
+  "description": "The perfect reply to every rage quit. Glossy vinyl, made to order.",
+  "image": "assets/art/roast-skill-sticker.svg",
+  "sizes": [
+   "3 in",
+   "4 in"
+  ],
+  "collection": "roast"
  },
  {
   "id": "jan27-nap-tee",
@@ -826,7 +966,7 @@ const PRODUCTS = [
   ]
  }
 ];
-const CRITTERS = {"blorbo": "\n<ellipse cx=\"0\" cy=\"8\" rx=\"46\" ry=\"38\" fill=\"#c084fc\" stroke=\"#1f1235\" stroke-width=\"4\"/>\n<ellipse cx=\"-14\" cy=\"20\" rx=\"20\" ry=\"10\" fill=\"#dcb8fd\"/>\n<path d=\"M-24 2 q8 7 16 0 M8 2 q8 7 16 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<ellipse cx=\"-28\" cy=\"14\" rx=\"6\" ry=\"4\" fill=\"#f472b6\"/><ellipse cx=\"28\" cy=\"14\" rx=\"6\" ry=\"4\" fill=\"#f472b6\"/>\n<path d=\"M-6 20 q6 5 12 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<text x=\"30\" y=\"-30\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"18\" fill=\"#1f1235\">z</text>\n<text x=\"40\" y=\"-42\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"13\" fill=\"#1f1235\">z</text>", "toast": "\n<path d=\"M-34 46 V-10 q-12 -4 -12 -18 q0 -22 46 -22 q46 0 46 22 q0 14 -12 18 V46 Z\" fill=\"#b45309\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<path d=\"M-26 40 V-14 q-10 -2 -10 -12 q0 -16 36 -16 q36 0 36 16 q0 10 -10 12 V40 Z\" fill=\"#fcd34d\"/>\n<circle cx=\"-12\" cy=\"2\" r=\"9\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"12\" cy=\"2\" r=\"9\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-12\" cy=\"2\" r=\"3\" fill=\"#1f1235\"/><circle cx=\"12\" cy=\"2\" r=\"3\" fill=\"#1f1235\"/>\n<circle cx=\"-22\" cy=\"18\" r=\"6\" fill=\"#ef4444\"/><circle cx=\"22\" cy=\"18\" r=\"6\" fill=\"#ef4444\"/>\n<ellipse cx=\"0\" cy=\"22\" rx=\"7\" ry=\"9\" fill=\"#1f1235\"/>\n<path d=\"M40 -40 l-10 18 h10 l-12 22\" fill=\"none\" stroke=\"#facc15\" stroke-width=\"5\" stroke-linejoin=\"round\"/>\n<path d=\"M-44 -30 l-6 10 h6 l-7 12\" fill=\"none\" stroke=\"#facc15\" stroke-width=\"4\" stroke-linejoin=\"round\"/>", "duck": "\n<circle cx=\"0\" cy=\"6\" r=\"40\" fill=\"#fde047\" stroke=\"#1f1235\" stroke-width=\"4\"/>\n<path d=\"M-6 -34 q4 -14 12 -2 q2 -12 10 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<circle cx=\"-15\" cy=\"-2\" r=\"11\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"15\" cy=\"-2\" r=\"11\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-20\" cy=\"-5\" r=\"3.5\" fill=\"#1f1235\"/><circle cx=\"19\" cy=\"2\" r=\"3.5\" fill=\"#1f1235\"/>\n<ellipse cx=\"0\" cy=\"22\" rx=\"22\" ry=\"9\" fill=\"#fb923c\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<path d=\"M-20 22 h40\" stroke=\"#1f1235\" stroke-width=\"2\"/>\n<text x=\"34\" y=\"-26\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"22\" fill=\"#ec4899\">?</text>\n<text x=\"-48\" y=\"-22\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"16\" fill=\"#3b82f6\">?</text>", "rock": "\n<path d=\"M-44 40 L-48 4 L-30 -30 L2 -42 L34 -28 L48 6 L40 40 Z\" fill=\"#a8a29e\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<path d=\"M-30 -14 l8 -4 M24 -18 l6 6 M-36 24 l10 4\" stroke=\"#78716c\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M-24 -6 l16 6 M24 -6 l-16 6\" stroke=\"#1f1235\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n<circle cx=\"-14\" cy=\"6\" r=\"4\" fill=\"#1f1235\"/><circle cx=\"14\" cy=\"6\" r=\"4\" fill=\"#1f1235\"/>\n<path d=\"M-14 28 q14 -12 28 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<path d=\"M30 -44 q8 -8 16 0 q-8 8 -16 0\" fill=\"#60a5fa\"/>", "fish": "\n<path d=\"M24 0 L50 -24 L46 0 L50 24 Z\" fill=\"#f97316\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<ellipse cx=\"-6\" cy=\"0\" rx=\"36\" ry=\"26\" fill=\"#fb923c\" stroke=\"#1f1235\" stroke-width=\"4\"/>\n<path d=\"M-14 -24 q10 -18 26 -4\" fill=\"#fdba74\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-22\" cy=\"-6\" r=\"11\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"-24\" cy=\"-4\" r=\"4\" fill=\"#1f1235\"/>\n<path d=\"M-40 10 q4 6 10 2\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M-4 4 q6 6 0 12 M8 4 q6 6 0 12\" fill=\"none\" stroke=\"#fde68a\" stroke-width=\"3\"/>\n<path d=\"M-46 -34 q4 6 0 10 M-36 -42 q4 6 0 10 M40 34 q-6 4 -10 0\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\" stroke-linecap=\"round\"/>", "ghost": "\n<path d=\"M-36 44 V-6 q0 -40 36 -40 q36 0 36 40 V44 l-12 -10 l-12 10 l-12 -10 l-12 10 l-12 -10 Z\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<ellipse cx=\"-13\" cy=\"-6\" rx=\"6\" ry=\"9\" fill=\"#1f1235\"/><ellipse cx=\"13\" cy=\"-6\" rx=\"6\" ry=\"9\" fill=\"#1f1235\"/>\n<circle cx=\"-11\" cy=\"-9\" r=\"2\" fill=\"#fff\"/><circle cx=\"15\" cy=\"-9\" r=\"2\" fill=\"#fff\"/>\n<ellipse cx=\"-24\" cy=\"8\" rx=\"6\" ry=\"4\" fill=\"#f9a8d4\"/><ellipse cx=\"24\" cy=\"8\" rx=\"6\" ry=\"4\" fill=\"#f9a8d4\"/>\n<path d=\"M-8 12 q8 8 16 0\" fill=\"#1f1235\"/><path d=\"M-3 16 q3 8 6 0\" fill=\"#f472b6\"/>"};
+const CRITTERS = {"blorbo": "\n<ellipse cx=\"0\" cy=\"8\" rx=\"46\" ry=\"38\" fill=\"#c084fc\" stroke=\"#1f1235\" stroke-width=\"4\"/>\n<ellipse cx=\"-14\" cy=\"20\" rx=\"20\" ry=\"10\" fill=\"#dcb8fd\"/>\n<path d=\"M-24 2 q8 7 16 0 M8 2 q8 7 16 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<ellipse cx=\"-28\" cy=\"14\" rx=\"6\" ry=\"4\" fill=\"#f472b6\"/><ellipse cx=\"28\" cy=\"14\" rx=\"6\" ry=\"4\" fill=\"#f472b6\"/>\n<path d=\"M-6 20 q6 5 12 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<text x=\"30\" y=\"-30\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"18\" fill=\"#1f1235\">z</text>\n<text x=\"40\" y=\"-42\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"13\" fill=\"#1f1235\">z</text>", "toast": "\n<path d=\"M-34 46 V-10 q-12 -4 -12 -18 q0 -22 46 -22 q46 0 46 22 q0 14 -12 18 V46 Z\" fill=\"#b45309\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<path d=\"M-26 40 V-14 q-10 -2 -10 -12 q0 -16 36 -16 q36 0 36 16 q0 10 -10 12 V40 Z\" fill=\"#fcd34d\"/>\n<circle cx=\"-12\" cy=\"2\" r=\"9\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"12\" cy=\"2\" r=\"9\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-12\" cy=\"2\" r=\"3\" fill=\"#1f1236\"/><circle cx=\"12\" cy=\"2\" r=\"3\" fill=\"#1f1236\"/>\n<circle cx=\"-22\" cy=\"18\" r=\"6\" fill=\"#ef4444\"/><circle cx=\"22\" cy=\"18\" r=\"6\" fill=\"#ef4444\"/>\n<ellipse cx=\"0\" cy=\"22\" rx=\"7\" ry=\"9\" fill=\"#1f1236\"/>\n<path d=\"M40 -40 l-10 18 h10 l-12 22\" fill=\"none\" stroke=\"#facc15\" stroke-width=\"5\" stroke-linejoin=\"round\"/>\n<path d=\"M-44 -30 l-6 10 h6 l-7 12\" fill=\"none\" stroke=\"#facc15\" stroke-width=\"4\" stroke-linejoin=\"round\"/>", "duck": "\n<circle cx=\"0\" cy=\"6\" r=\"40\" fill=\"#fde047\" stroke=\"#1f1235\" stroke-width=\"4\"/>\n<path d=\"M-6 -34 q4 -14 12 -2 q2 -12 10 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<circle cx=\"-15\" cy=\"-2\" r=\"11\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"15\" cy=\"-2\" r=\"11\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-20\" cy=\"-5\" r=\"3.5\" fill=\"#1f1236\"/><circle cx=\"19\" cy=\"2\" r=\"3.5\" fill=\"#1f1236\"/>\n<ellipse cx=\"0\" cy=\"22\" rx=\"22\" ry=\"9\" fill=\"#fb923c\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<path d=\"M-20 22 h40\" stroke=\"#1f1235\" stroke-width=\"2\"/>\n<text x=\"34\" y=\"-26\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"22\" fill=\"#ec4899\">?</text>\n<text x=\"-48\" y=\"-22\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"16\" fill=\"#3b82f6\">?</text>", "rock": "\n<path d=\"M-44 40 L-48 4 L-30 -30 L2 -42 L34 -28 L48 6 L40 40 Z\" fill=\"#a8a29e\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<path d=\"M-30 -14 l8 -4 M24 -18 l6 6 M-36 24 l10 4\" stroke=\"#78716c\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M-24 -6 l16 6 M24 -6 l-16 6\" stroke=\"#1f1235\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n<circle cx=\"-14\" cy=\"6\" r=\"4\" fill=\"#1f1236\"/><circle cx=\"14\" cy=\"6\" r=\"4\" fill=\"#1f1236\"/>\n<path d=\"M-14 28 q14 -12 28 0\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<path d=\"M30 -44 q8 -8 16 0 q-8 8 -16 0\" fill=\"#60a5fa\"/>", "fish": "\n<path d=\"M24 0 L50 -24 L46 0 L50 24 Z\" fill=\"#f97316\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<ellipse cx=\"-6\" cy=\"0\" rx=\"36\" ry=\"26\" fill=\"#fb923c\" stroke=\"#1f1235\" stroke-width=\"4\"/>\n<path d=\"M-14 -24 q10 -18 26 -4\" fill=\"#fdba74\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-22\" cy=\"-6\" r=\"11\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"-24\" cy=\"-4\" r=\"4\" fill=\"#1f1236\"/>\n<path d=\"M-40 10 q4 6 10 2\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M-4 4 q6 6 0 12 M8 4 q6 6 0 12\" fill=\"none\" stroke=\"#fde68a\" stroke-width=\"3\"/>\n<path d=\"M-46 -34 q4 6 0 10 M-36 -42 q4 6 0 10 M40 34 q-6 4 -10 0\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\" stroke-linecap=\"round\"/>", "ghost": "\n<path d=\"M-36 44 V-6 q0 -40 36 -40 q36 0 36 40 V44 l-12 -10 l-12 10 l-12 -10 l-12 10 l-12 -10 Z\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<ellipse cx=\"-13\" cy=\"-6\" rx=\"6\" ry=\"9\" fill=\"#1f1236\"/><ellipse cx=\"13\" cy=\"-6\" rx=\"6\" ry=\"9\" fill=\"#1f1236\"/>\n<circle cx=\"-11\" cy=\"-9\" r=\"2\" fill=\"#fff\"/><circle cx=\"15\" cy=\"-9\" r=\"2\" fill=\"#fff\"/>\n<ellipse cx=\"-24\" cy=\"8\" rx=\"6\" ry=\"4\" fill=\"#f9a8d4\"/><ellipse cx=\"24\" cy=\"8\" rx=\"6\" ry=\"4\" fill=\"#f9a8d4\"/>\n<path d=\"M-8 12 q8 8 16 0\" fill=\"#1f1235\"/><path d=\"M-3 16 q3 8 6 0\" fill=\"#f472b6\"/>", "flame": "\n<path id=\"fl\" d=\"M0 46 C-28 46 -44 30 -42 8 C-41 -2 -38 -9 -33 -14 C-31 -6 -27 -2 -22 0 C-28 -20 -20 -38 -4 -50 C-2 -36 5 -26 12 -18 C16 -25 21 -31 27 -37 C39 -20 44 -2 42 14 C40 34 26 46 0 46 Z\" fill=\"#f05a1c\" stroke=\"#1f1235\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n<path d=\"M0 44 C-20 44 -33 32 -32 14 C-31 6 -28 0 -24 -4 C-21 2 -18 5 -14 6 C-18 -10 -12 -24 -2 -34 C0 -22 6 -14 12 -8 C15 -13 18 -18 22 -22 C31 -8 34 4 32 16 C30 34 18 44 0 44 Z\" fill=\"#fb923c\"/>\n<path d=\"M0 42 C-14 42 -24 34 -23 20 C-22 10 -18 4 -12 -2 C-10 6 -6 10 -2 10 C-4 0 -2 -8 4 -14 C8 -4 14 2 18 6 C22 12 24 18 22 26 C20 36 12 42 0 42 Z\" fill=\"#fcd34d\"/>\n<path d=\"M-25 -10 L-5 -9 M5 -14 L25 -18\" stroke=\"#1f1235\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>\n<circle cx=\"-14\" cy=\"4\" r=\"9\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/><circle cx=\"14\" cy=\"4\" r=\"9\" fill=\"#fff\" stroke=\"#1f1235\" stroke-width=\"3\"/>\n<circle cx=\"-10\" cy=\"7\" r=\"4\" fill=\"#1f1236\"/><circle cx=\"18\" cy=\"7\" r=\"4\" fill=\"#1f1236\"/>\n<path d=\"M-23 3 a9 9 0 0 1 18 0 Z M5 3 a9 9 0 0 1 18 0 Z\" fill=\"#fb923c\" stroke=\"#1f1235\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n<path d=\"M-11 24 q11 6 21 -1\" fill=\"none\" stroke=\"#1f1235\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"11\" cy=\"22.5\" r=\"2.6\" fill=\"#1f1235\"/>"};
 const DROPS = [
  {
   "id": "2027-01",
@@ -896,8 +1036,9 @@ function renderChips(){
 function priceHtml(p){ return `${money(p.price)}${p.compareAt ? `<s>${money(p.compareAt)}</s>` : ""}`; }
 function sizeHtml(p){ return p.sizes.map(s => `<button class="size ${picked[p.id] === s ? "on" : ""}" data-size="${s}" data-id="${p.id}">${s}</button>`).join(""); }
 function renderGrid(){
-  const list = PRODUCTS.filter(p => !p.drop && (filter === "all" || p.type === filter));
+  const list = PRODUCTS.filter(p => !p.drop && !p.collection && (filter === "all" || p.type === filter));
   $("#grid").innerHTML = list.map(cardHtml).join("");
+  $("#roastGrid").innerHTML = PRODUCTS.filter(p => p.collection === "roast").map(cardHtml).join("");
 }
 function cardHtml(p){
   const st = buyState(p);
@@ -1263,6 +1404,7 @@ function pruneCart(){
 pruneCart();
 renderDrops(); tickDrops(); setInterval(tickDrops, 1000);
 
+$("#roastMascot").innerHTML = critterSvg("flame");
 renderChips(); renderGrid(); renderCart();
 </script>
 </body>

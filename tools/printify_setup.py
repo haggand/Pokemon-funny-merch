@@ -18,6 +18,7 @@ import base64
 import csv
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -35,6 +36,7 @@ BLUEPRINTS = {
     "tee": ["Unisex Jersey Short Sleeve Tee", "Unisex Softstyle T-Shirt", "Unisex Heavy Cotton Tee"],
     "hoodie": ["Unisex Heavy Blend™ Hooded Sweatshirt", "Unisex Heavy Blend Hooded Sweatshirt", "Hooded Sweatshirt"],
     "sweatpants": ["Unisex Garment-Dyed Fleece Sweatpants", "Unisex Heavy Blend™ Sweatpants", "Unisex Fleece Joggers", "Sweatpants", "Joggers"],
+    "sticker": ["Kiss-Cut Stickers", "Die-Cut Stickers", "Kiss-Cut Sticker"],
     "shorts": ["Unisex Garment-Dyed Lightweight Fleece Sweat Shorts", "Unisex Fleece Shorts", "Unisex Sweatshorts", "Fleece Shorts", "Sweatshorts", "Shorts"],
 }
 SKIP_WORDS = ("AOP", "Kids", "Youth", "Toddler", "Women", "Baby", "Infant", "Dog", "Pet")
@@ -134,8 +136,40 @@ def pick_provider_and_variants(blueprint_id, product_color, avoid_white):
     return prov, color, [sized[s] for s in SIZES if s in sized]
 
 
+STICKER_SIZES = ["3 in", "4 in"]  # keep in sync with SIZES["sticker"] in build.py
+
+
+def sticker_inches(size_option):
+    """Leading number of a sticker size such as 3" × 3" or 3x3 (None if it isn't one)."""
+    m = re.match(r'\s*(\d+(?:\.\d+)?)\s*(?:["″]|in\b|[x×]\s*\d)', size_option or "", re.I)
+    return float(m.group(1)) if m else None
+
+
+def pick_sticker_variants(blueprint_id):
+    """White square stickers in the shop's sizes (3 and 4 inches) from the first provider that has both."""
+    want = [float(s.split()[0]) for s in STICKER_SIZES]
+    providers = call("GET", f"/catalog/blueprints/{blueprint_id}/print_providers.json")
+    for prov in providers[:6]:
+        variants = call("GET", f"/catalog/blueprints/{blueprint_id}/print_providers/{prov['id']}/variants.json")
+        variants = variants.get("variants", variants)
+        by_color = {}
+        for v in variants:
+            opts = v.get("options", {})
+            inch = sticker_inches(opts.get("size") or v.get("title", "").split("/")[0])
+            if inch in want:
+                by_color.setdefault(opts.get("color") or opts.get("type") or "White", {}).setdefault(inch, v)
+        full = {c: s for c, s in by_color.items() if len(s) == len(want)}
+        if full:
+            color = "White" if "White" in full else next(iter(full))
+            return prov, color, [full[color][i] for i in want]
+    return None
+
+
 def placement(kind, variant):
     positions = [p["position"] for p in variant.get("placeholders", [])]
+    if kind == "sticker":
+        pos = "front" if "front" in positions else positions[0]
+        return pos, {"x": 0.5, "y": 0.5, "scale": 1, "angle": 0}
     if kind in ("tee", "hoodie"):
         pos = "front" if "front" in positions else positions[0]
         return pos, {"x": 0.5, "y": 0.42, "scale": 0.9, "angle": 0}
@@ -225,7 +259,10 @@ def main():
         else:
             choice = None
             for bp in blueprint_candidates(catalog, p["type"])[:8]:
-                choice = pick_provider_and_variants(bp["id"], p["color"], avoid_white=p["critter"] == "ghost")
+                if p["type"] == "sticker":
+                    choice = pick_sticker_variants(bp["id"])
+                else:
+                    choice = pick_provider_and_variants(bp["id"], p["color"], avoid_white=p["critter"] == "ghost")
                 if choice:
                     break
             if not choice:

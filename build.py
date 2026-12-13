@@ -25,6 +25,9 @@ PUPIL = "#1f1236"
 PROMO_CODE, PROMO_PERCENT = "CRITTER10", 10
 FREE_SHIP_CENTS, SHIP_COST_CENTS = 6000, 599
 
+# Sizes offered per product type. Sticker sizes match Printify's square kiss-cut stickers.
+SIZES = {"default": ["S", "M", "L", "XL", "2XL"], "sticker": ["3 in", "4 in"]}
+
 # ---------------------------------------------------------------- critters
 # Each critter is drawn in a box from -50..50 on both axes.
 
@@ -94,6 +97,19 @@ CRITTERS = {
 <ellipse cx="-24" cy="8" rx="6" ry="4" fill="#f9a8d4"/><ellipse cx="24" cy="8" rx="6" ry="4" fill="#f9a8d4"/>
 <path d="M-8 12 q8 8 16 0" fill="{INK}"/><path d="M-3 16 q3 8 6 0" fill="#f472b6"/>""",
     },
+    # Roasty: the smug flame mascot of the Roast Daily videos (original design).
+    "flame": {
+        "name": "Roasty",
+        "svg": f"""
+<path id="fl" d="M0 46 C-28 46 -44 30 -42 8 C-41 -2 -38 -9 -33 -14 C-31 -6 -27 -2 -22 0 C-28 -20 -20 -38 -4 -50 C-2 -36 5 -26 12 -18 C16 -25 21 -31 27 -37 C39 -20 44 -2 42 14 C40 34 26 46 0 46 Z" fill="#f05a1c" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M0 44 C-20 44 -33 32 -32 14 C-31 6 -28 0 -24 -4 C-21 2 -18 5 -14 6 C-18 -10 -12 -24 -2 -34 C0 -22 6 -14 12 -8 C15 -13 18 -18 22 -22 C31 -8 34 4 32 16 C30 34 18 44 0 44 Z" fill="#fb923c"/>
+<path d="M0 42 C-14 42 -24 34 -23 20 C-22 10 -18 4 -12 -2 C-10 6 -6 10 -2 10 C-4 0 -2 -8 4 -14 C8 -4 14 2 18 6 C22 12 24 18 22 26 C20 36 12 42 0 42 Z" fill="#fcd34d"/>
+<path d="M-25 -10 L-5 -9 M5 -14 L25 -18" stroke="{INK}" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="-14" cy="4" r="9" fill="#fff" stroke="{INK}" stroke-width="3"/><circle cx="14" cy="4" r="9" fill="#fff" stroke="{INK}" stroke-width="3"/>
+<circle cx="-10" cy="7" r="4" fill="{PUPIL}"/><circle cx="18" cy="7" r="4" fill="{PUPIL}"/>
+<path d="M-23 3 a9 9 0 0 1 18 0 Z M5 3 a9 9 0 0 1 18 0 Z" fill="#fb923c" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M-11 24 q11 6 21 -1" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round"/><circle cx="11" cy="22.5" r="2.6" fill="{INK}"/>""",
+    },
 }
 
 # ---------------------------------------------------------------- garments
@@ -118,6 +134,10 @@ GARMENTS = {
         "extra": f'<path d="M84 26 H216 V48 H84 Z" fill="#000" opacity=".12"/>'
                  f'<path d="M144 48 q6 22 0 30 M156 48 q-6 22 0 30" fill="none" stroke="#fff" stroke-width="3"/>'
                  f'<path d="M72 246 H132 M168 246 H228" stroke="{INK}" stroke-width="4" opacity=".35"/>',
+    },
+    "sticker": {
+        "label": "Sticker",  # no garment: the mock-up is the sticker itself (see product_svg)
+        "shape": "", "extra": "",
     },
     "shorts": {
         "label": "Shorts",
@@ -234,7 +254,7 @@ THREADS = {
     "#fde047": "#ffcc00", "#facc15": "#ffcc00", "#fcd34d": "#ffcc00", "#fde68a": "#ffcc00",  # -> Gold
     "#fb923c": "#e25c27", "#f97316": "#e25c27", "#fdba74": "#e25c27",  # -> Orange
     "#b45309": "#a67843",  # crust -> Old Gold
-    "#ef4444": "#cc3333",  # -> Red
+    "#ef4444": "#cc3333", "#f05a1c": "#cc3333",  # -> Red (incl. Roasty's outer flame)
     "#a8a29e": "#96a1a8", "#78716c": "#96a1a8",  # rock -> Grey
     "#3b82f6": "#3399ff", "#60a5fa": "#3399ff", "#38bdf8": "#3399ff",  # blues -> Aqua
 }
@@ -251,7 +271,16 @@ def recolor(art, p):
     return art.replace(INK, p["ink"]) if p.get("ink") else art
 
 
+def sticker_design(p):
+    """Sticker: the chest artwork on a solid rounded backing (no see-through areas), 220 x 250 box."""
+    art, (w, h) = chest_design(p)
+    return (f'<rect x="4" y="4" width="{w + 12}" height="{h + 12}" rx="26" fill="#fff8ee" stroke="{INK}" stroke-width="5"/>'
+            f'<g transform="translate(10 12)">{art}</g>'), (w + 20, h + 22)
+
+
 def design(p):
+    if p["type"] == "sticker":
+        return sticker_design(p)
     if p.get("back") or p.get("sleeves"):
         return badge_design(p)
     if p["type"] in ("tee", "hoodie") or p.get("embroidered"):
@@ -283,6 +312,13 @@ def wash_layer(g, color="#ffffff"):
 
 
 def product_svg(p, side="front"):
+    if p["type"] == "sticker":
+        art, (w, h) = design(p)
+        s = 236 / h
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="{html.escape(p['name'])}">
+<ellipse cx="150" cy="286" rx="96" ry="8" fill="#000" opacity=".08"/>
+<g transform="rotate(-4 150 150) translate({150 - w * s / 2:.1f} {150 - h * s / 2:.1f}) scale({s:.3f})">{recolor(art, p)}</g>
+</svg>"""
     g = GARMENTS[p["type"]]
     if side == "back":
         art, (w, _) = back_design(p)
@@ -325,7 +361,7 @@ def print_file_svg(p, side="front"):
                 f'width="12in" height="{12 * h / w:.2f}in">{art}</svg>')
     art, (w, h) = design(p)
     art = recolor(art, p)
-    inches = 12 if p["type"] in ("tee", "hoodie") else 4
+    inches = 12 if p["type"] in ("tee", "hoodie") else 4  # stickers: 4 in = 300 DPI at the biggest size
     if p.get("embroidered"):
         inches = 4  # embroidery stitch area; 4 in at 300 DPI = 1200 px
         art = threads(art)
@@ -354,7 +390,8 @@ def load_products():
             "badge": r["badge"] or None,
             "description": r["description"],
             "image": f"assets/art/{r['id']}.svg",
-            "sizes": ["S", "M", "L", "XL", "2XL"],
+            "sizes": SIZES.get(r["type"], SIZES["default"]),
+            "collection": (r.get("collection") or "").strip() or None,
         })
     return products
 
@@ -497,7 +534,7 @@ def main():
             .replace("/*__DROPS__*/[]", json.dumps(drops, indent=1))
             .replace("/*__SIGNUP__*/{}", json.dumps({"action": settings.get("signup_action", ""),
                                                       "field": settings.get("signup_field", "email")}))
-            .replace("__PRODUCT_COUNT__", str(len(products) - len(drop_products)))
+            .replace("__PRODUCT_COUNT__", str(sum(1 for p in products if not p.get("drop") and not p.get("collection"))))
             .replace("/*__CHECKOUT_URL__*/\"\"", json.dumps(checkout_url())))
     (SITE / "index.html").write_text(page, encoding="utf-8")
     write_checkout_catalog(products, drops)

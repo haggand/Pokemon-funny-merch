@@ -268,6 +268,12 @@ async function webhook(request, env, ctx) {
 
 function sizeMatches(part, size) {
   const norm = s => s.trim().toUpperCase().replace(/^XXL$/, "2XL").replace(/^XXXL$/, "3XL");
+  // Stickers: the shop's "3 in" matches Printify's square sizes such as 3" × 3" or 3x3.
+  const inches = String(size).trim().match(/^(\d+(?:\.\d+)?) ?in$/i);
+  if (inches) {
+    const m = part.trim().match(/^(\d+(?:\.\d+)?)\s*(?:["″]|in\b|[x×]\s*\d)/i);
+    return !!m && Number(m[1]) === Number(inches[1]);
+  }
   return norm(part) === norm(size);
 }
 
