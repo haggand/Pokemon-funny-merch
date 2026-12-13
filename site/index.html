@@ -358,7 +358,8 @@ footer .fine{opacity:.6;margin-top:24px}
   <details><summary>How long does shipping take?</summary><p>Every piece is printed to order. Most orders ship in 2 to 5 business days, then 3 to 7 days in transit.</p></details>
   <details><summary>How do sizes fit?</summary><p>Unisex, true to size. Want it oversized? Size up one. Hoodies already run a little roomy for maximum cozy.</p></details>
   <details><summary>How do I use my 10% code?</summary><p>Win Critter Catch, then hit "Apply to cart" or paste the code in the cart's promo box.</p></details>
-  <details><summary>What if my order arrives misprinted or damaged?</summary><p>Every piece is printed just for you, so we can't take returns for size or a change of heart. But if something arrives misprinted, damaged or wrong, email us within 30 days with your order number and a photo (our address is on your receipt) and we'll send a free replacement or a refund.</p></details>
+  <details><summary>What if my order arrives misprinted or damaged?</summary><p>Every piece is printed just for you, so we can't take returns for size or a change of heart. But if something arrives misprinted, damaged or wrong, email us at <a href="mailto:support@memecrittermart.com">support@memecrittermart.com</a> within 30 days with your order number and a photo and we'll send a free replacement or a refund.</p></details>
+  <details><summary>How do I contact you?</summary><p>Email <a href="mailto:support@memecrittermart.com">support@memecrittermart.com</a> and a real human will get back to you within 1 to 2 days.</p></details>
   <details><summary>Who are these critters?</summary><p>Blorbo, Sparky Toast, Derp Duck, Grumpus, Floppy Fish and Ghosty are our own original characters, drawn just for this shop.</p></details>
 </div></section>
 
@@ -373,7 +374,7 @@ footer .fine{opacity:.6;margin-top:24px}
   <div class="cols">
     <div><div class="fred" style="font-size:1.4rem">Meme Critter Mart</div><p>Funny clothes for funny people.</p></div>
     <div><b>Shop</b><a href="#shop">All merch</a><a href="#game">Win 10% off</a></div>
-    <div><b>Help</b><a href="#faq">FAQ</a><a href="#faq">Shipping &amp; orders</a></div>
+    <div><b>Help</b><a href="#faq">FAQ</a><a href="#faq">Shipping &amp; orders</a><a href="mailto:support@memecrittermart.com">support@memecrittermart.com</a></div>
   </div>
   <p class="fine">© <span id="yr"></span> Meme Critter Mart. All characters and artwork are original creations of Meme Critter Mart and are not affiliated with, endorsed by, or sponsored by any game, toy, or media company.</p>
 </div></footer>
@@ -987,7 +988,7 @@ function addToCart(id, btn){
   }
   const line = cart.find(l => l.id === id && l.size === picked[id]);
   line ? line.qty++ : cart.push({id, size: picked[id], qty: 1});
-  saveCart(); beep(660, .07, "triangle"); setTimeout(() => beep(990, .09, "triangle"), 70);
+  saveCart(); track("cart"); beep(660, .07, "triangle"); setTimeout(() => beep(990, .09, "triangle"), 70);
   const c = $("#cartCount"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
   if (btn){ const old = btn.textContent; btn.textContent = "Added! 🎉"; setTimeout(() => btn.textContent = old, 1100); }
   toast(`${p.name} (${picked[id]}) added`, "View cart", openCart);
@@ -1039,6 +1040,32 @@ $("#scrim").onclick = () => { closeCart(); closeModal(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeCart(); closeModal(); } });
 /* ---------- checkout (Stripe, fulfilled by Printify) ---------- */
 const CHECKOUT_URL = "";
+/* ---------- visit counter (no cookies, no personal data) ----------
+   Works out which app sent the shopper (Instagram, TikTok, ...) and counts
+   visits, game plays, add-to-carts and checkouts per app in the checkout worker. */
+const SOURCE = (() => {
+  const q = new URLSearchParams(location.search);
+  const tag = (q.get("ref") || q.get("utm_source") || "").toLowerCase();
+  const ua = navigator.userAgent, ref = document.referrer;
+  let src = "";
+  if (/^(ig|insta|instagram)/.test(tag) || /Instagram/.test(ua) || /instagram\.com/.test(ref)) src = "instagram";
+  else if (/^(tt|tiktok)/.test(tag) || /musical_ly|TikTok|BytedanceWebview|trill/i.test(ua) || /tiktok\.com/.test(ref)) src = "tiktok";
+  else if (/^(fb|facebook)/.test(tag) || /FBAN|FBAV/.test(ua) || /facebook\.com/.test(ref)) src = "facebook";
+  else if (tag) src = tag.replace(/[^a-z0-9_-]/g, "").slice(0, 20) || "other";
+  else if (/google\./.test(ref)) src = "google";
+  else if (ref && !ref.startsWith(location.origin)) src = "other-site";
+  // The app that first brought them in keeps the credit for 7 days.
+  const saved = store.get("mcm_src", null);
+  if (saved && Date.now() - saved.t < 7 * 864e5 && !(src && saved.s === "direct")) return saved.s;
+  const s = src || "direct";
+  store.set("mcm_src", {s, t: Date.now()});
+  return s;
+})();
+function track(event){
+  if (!CHECKOUT_URL || /^(localhost|127\.)/.test(location.hostname) || new URLSearchParams(location.search).has("now")) return;
+  try { navigator.sendBeacon(CHECKOUT_URL + "/t", JSON.stringify({e: event, s: SOURCE})); } catch {}
+}
+try { if (!sessionStorage.getItem("mcm_v")){ sessionStorage.setItem("mcm_v", "1"); track("visit"); } } catch { track("visit"); }
 $("#checkout").onclick = async () => {
   if (!cart.length) return;
   const btn = $("#checkout");
@@ -1052,11 +1079,12 @@ $("#checkout").onclick = async () => {
         <button class="btn full" onclick="closeModal()">Keep browsing</button></div>`);
     return;
   }
+  track("checkout");
   btn.disabled = true; btn.textContent = "Opening secure checkout… 🔒";
   try {
     const res = await fetch(CHECKOUT_URL + "/checkout", {
       method: "POST", headers: {"content-type": "application/json"},
-      body: JSON.stringify({items: cart, promo: promo === CODE ? CODE : "", returnUrl: location.origin + location.pathname})
+      body: JSON.stringify({items: cart, promo: promo === CODE ? CODE : "", source: SOURCE, returnUrl: location.origin + location.pathname})
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.url) throw new Error(data.error || "Checkout is taking a nap. Please try again in a minute.");
@@ -1149,6 +1177,7 @@ function whack(h){
   $("#score").textContent = score;
 }
 function startGame(){
+  track("game");
   score = 0; timeLeft = GAME_TIME; playing = true;
   $("#score").textContent = 0; $("#time").textContent = timeLeft; $("#timebar").style.width = "100%";
   $("#overlay").classList.add("hidden");
@@ -1175,6 +1204,7 @@ function endGame(){
   holes.forEach(h => h.classList.remove("up"));
   $("#overlay").classList.remove("hidden");
   if (score >= GOAL){
+    track("win");
     store.set("mcm_won", true);
     $("#ovTitle").textContent = `🎉 ${score} points! You won!`;
     $("#ovText").textContent = "Here's 10% off your order. The critters are proud of you.";
