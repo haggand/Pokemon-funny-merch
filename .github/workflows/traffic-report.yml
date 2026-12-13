@@ -1,0 +1,20 @@
+name: Traffic report
+# Visits, game plays and orders by source (Instagram, TikTok, ...).
+# Run it from the Actions tab; the table shows on the run's summary page.
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "How many days back (1-31)"
+        default: "2"
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/traffic_report.py "${{ inputs.days || '2' }}"
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          CHECKOUT_API_URL: ${{ vars.CHECKOUT_API_URL }}

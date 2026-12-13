@@ -512,6 +512,23 @@ def load_printify():
         return {r["id"].strip(): r for r in csv.DictReader(f) if r.get("id")}
 
 
+PHOTOS = ROOT / "photos"
+SITE_URL = "https://memecrittermart.com/"
+
+
+def add_photos(products):
+    """Real product previews (Printify mockups) from photos/<id>.jpg, copied into the site."""
+    import shutil
+    out = SITE / "assets" / "photos"
+    out.mkdir(parents=True, exist_ok=True)
+    for p in products:
+        src = PHOTOS / f"{p['id']}.jpg"
+        p["photo"] = None
+        if src.exists():
+            shutil.copyfile(src, out / src.name)
+            p["photo"] = f"assets/photos/{src.name}"
+
+
 def write_checkout_catalog(products, drops=()):
     """Prices and Printify ids for the checkout worker (worker/catalog.json).
 
@@ -532,6 +549,7 @@ def write_checkout_catalog(products, drops=()):
                 "sizes": p["sizes"],
                 "printifyProductId": (mapping.get(p["id"], {}).get("printify_product_id") or "").strip(),
                 "printifyColor": (mapping.get(p["id"], {}).get("printify_color") or "").strip(),
+                **({"imageUrl": SITE_URL + p["photo"]} if p.get("photo") else {}),
                 **drop_window(p, drops),
             }
             for p in products
@@ -565,6 +583,7 @@ def main():
     ART.mkdir(parents=True, exist_ok=True)
     drops, drop_products = load_drops()
     products = load_products() + drop_products
+    add_photos(products)
     settings = json.loads((ROOT / "data" / "settings.json").read_text(encoding="utf-8"))
     prints = ROOT / "print-files"
     prints.mkdir(exist_ok=True)

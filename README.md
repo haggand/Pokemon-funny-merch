@@ -67,7 +67,7 @@ Then enter `memecrittermart.com` as the custom domain, wait for the DNS check to
 - Announcement bar and free-shipping progress bar in the cart (nudges bigger orders)
 - One clear primary CTA per section, sticky header with live cart count
 - Size picker and add-to-cart right on each product card, plus quick-view modal
-- Sale prices with strike-through, Bestseller/New badges
+- New and Limited badges (only use a strike-through `compare_at` price if the item really sold at that price before)
 - Gamified discount (Critter Catch) with copy/apply-to-cart for the code
 - Reviews, perks, FAQ and newsletter signup
 - Mobile-first layout, respects reduced-motion settings
@@ -111,3 +111,11 @@ Settings such as shipping countries (`SHIP_COUNTRIES`, US only by default), auto
 2. **Sales tax:** turn on Stripe Tax in the Stripe dashboard, then set `STRIPE_AUTOMATIC_TAX = "true"` in `worker/wrangler.toml`.
 3. **Reviews:** the three reviews are labelled samples. Replace them with real customer reviews (fake reviews break FTC rules).
 4. **Newsletter:** fill in `data/settings.json` with your email tool's form URL (see Email signups).
+
+## Traffic tracking (which app sends shoppers)
+
+The page counts **visits, game plays, game wins, add-to-carts and checkout clicks** per source, with no cookies and no personal data. Source is worked out from the link tag (`?ref=ig`, `?ref=tt`, or `utm_source`), the Instagram/TikTok in-app browser, or the referring site. The first app that brought someone in keeps the credit for 7 days, and Stripe orders are tagged with it too (`metadata.source`).
+
+- Counts are stored by the checkout worker in a Cloudflare KV namespace (`meme-critter-events`), which the deploy workflow creates on its own (`tools/kv_setup.py`). The Cloudflare API token needs **Workers KV Storage: Edit**; without it the deploy shows a warning and checkout still works.
+- See the numbers: **Actions → Traffic report → Run workflow**. The table shows on the run's summary page (paid orders come straight from Stripe).
+- Best links for bios and captions: `memecrittermart.com/?ref=ig` (Instagram) and `memecrittermart.com/?ref=tt` (TikTok).

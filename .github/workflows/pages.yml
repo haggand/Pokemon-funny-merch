@@ -20,6 +20,7 @@ jobs:
       # Checkout turns on once these repository secrets exist
       # (Settings -> Secrets and variables -> Actions). See README "Taking real orders".
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
       PRINTIFY_API_TOKEN: ${{ secrets.PRINTIFY_API_TOKEN }}
       PRINTIFY_SHOP_ID_SECRET: ${{ secrets.PRINTIFY_SHOP_ID }}
@@ -37,6 +38,11 @@ jobs:
           id="${PRINTIFY_SHOP_ID_SECRET:-$(python3 tools/printify_shop.py)}"
           echo "Using Printify shop $id"
           echo "PRINTIFY_SHOP_ID=$id" >> "$GITHUB_ENV"
+
+      # Storage for the visit counter (Instagram/TikTok visits, game plays).
+      - name: Set up visit counter
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: python3 tools/kv_setup.py
 
       # 2. Deploy the checkout worker (Stripe + Printify) to Cloudflare.
       #    Skipped (site still deploys, checkout off) until all secrets exist.

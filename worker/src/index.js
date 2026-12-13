@@ -4,6 +4,8 @@
  *   POST /checkout        cart from the site -> Stripe Checkout Session URL
  *   POST /stripe-webhook  Stripe "checkout completed" -> Printify order
  *   GET  /health          shows which settings are missing (no secrets)
+ *   POST /t               counts a visit / game play / checkout from the site (no personal data)
+ *   GET  /stats?key=..    daily counts by source (Instagram, TikTok, ...) + paid orders
  *
  * Prices, names and Printify product ids come from catalog.json, which
  * build.py writes from data/products.csv and data/printify.csv. The browser
@@ -33,6 +35,8 @@ export default {
       if (url.pathname === "/checkout" && request.method === "POST") return await checkout(request, env, cors);
       if (url.pathname === "/stripe-webhook" && request.method === "POST") return await webhook(request, env, ctx);
       if (url.pathname === "/health") return json(health(env), 200, cors);
+      if (url.pathname === "/t" && request.method === "POST") return await trackEvent(request, env, cors);
+      if (url.pathname === "/stats") return await stats(url, env);
       return json({ error: "Not found" }, 404, cors);
     } catch (err) {
       console.error(err && err.stack || err);
@@ -237,7 +241,7 @@ async function checkout(request, env, cors) {
     phone_number_collection: { enabled: true },
     billing_address_collection: "auto",
     automatic_tax: env.STRIPE_AUTOMATIC_TAX === "true" ? { enabled: true } : undefined,
-    metadata: { shop: "meme-critter-mart" },
+    metadata: { shop: "meme-critter-mart", source: cleanSource(body.source) || "unknown" },
     success_url: `${base}${join}order=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}${join}order=cancelled`,
   });
@@ -349,4 +353,90 @@ async function fulfil(env, sessionId, livemode, ctx) {
   }
   if (pi && pi.id) await stripe(env, "POST", `/payment_intents/${pi.id}`, { metadata: { printify_order_id: created.id } });
   return { printifyOrderId: created.id };
+}
+
+/* ------------------------------------------------------------------ visit counter */
+
+// Counts live in the EVENTS KV namespace (set up by the deploy workflow).
+// One key per event, so two visits at once never overwrite each other:
+//   e:<day>:<source>:<event>:<random>   kept 120 days, value empty.
+const EVENTS = ["visit", "game", "win", "cart", "checkout"];
+const KEEP_SECONDS = 120 * 86400;
+
+function cleanSource(s) {
+  const v = String(s || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20);
+  return v || "";
+}
+
+/** Shop day in New York time, e.g. 2026-12-13. */
+function shopDay(ms) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+}
+
+async function trackEvent(request, env, cors) {
+  const origin = request.headers.get("origin");
+  if (!env.EVENTS || !origin || !allowedOrigins(env).includes(origin)) return new Response(null, { status: 204, headers: cors });
+  const body = await request.json().catch(() => ({}));
+  const event = EVENTS.includes(body.e) ? body.e : null;
+  const source = cleanSource(body.s) || "direct";
+  if (!event) return new Response(null, { status: 204, headers: cors });
+  const key = `e:${shopDay(Date.now())}:${source}:${event}:${crypto.randomUUID().slice(0, 8)}`;
+  try { await env.EVENTS.put(key, "", { expirationTtl: KEEP_SECONDS }); } catch (e) { console.warn("count failed:", e.message); }
+  return new Response(null, { status: 204, headers: cors });
+}
+
+/** The stats key is derived from the Stripe key, so no extra secret is needed. */
+async function statsKey(env) {
+  const data = new TextEncoder().encode("mcm-stats:" + (env.STRIPE_SECRET_KEY || ""));
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+
+async function stats(url, env) {
+  if (!env.STRIPE_SECRET_KEY || url.searchParams.get("key") !== await statsKey(env)) return json({ error: "Not found" }, 404);
+  const days = Math.min(Math.max(parseInt(url.searchParams.get("days") || "2", 10) || 2, 1), 31);
+  const now = Date.now();
+  const dayList = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = shopDay(now - i * 86400000);
+    if (!dayList.includes(d)) dayList.push(d);
+  }
+
+  const counts = {}; // day -> source -> event -> n
+  if (env.EVENTS) {
+    for (const day of dayList) {
+      let cursor;
+      do {
+        const page = await env.EVENTS.list({ prefix: `e:${day}:`, cursor, limit: 1000 });
+        for (const k of page.keys) {
+          const [, d, source, event] = k.name.split(":");
+          const bySource = (counts[d] = counts[d] || {});
+          const byEvent = (bySource[source] = bySource[source] || {});
+          byEvent[event] = (byEvent[event] || 0) + 1;
+        }
+        cursor = page.list_complete ? null : page.cursor;
+      } while (cursor);
+    }
+  }
+
+  // Paid orders from Stripe in the same window, grouped by where the shopper came from.
+  const orders = {};
+  const since = Math.floor((now - days * 86400000) / 1000);
+  let startingAfter = "";
+  for (let i = 0; i < 10; i++) {
+    const page = await stripe(env, "GET", `/checkout/sessions?limit=100&status=complete&created[gte]=${since}${startingAfter ? `&starting_after=${startingAfter}` : ""}`);
+    for (const s of page.data) {
+      if (s.payment_status !== "paid" || (s.metadata && s.metadata.shop && s.metadata.shop !== "meme-critter-mart")) continue;
+      const day = shopDay(s.created * 1000);
+      const source = (s.metadata && s.metadata.source) || "unknown";
+      const byDay = (orders[day] = orders[day] || {});
+      const o = (byDay[source] = byDay[source] || { orders: 0, revenue: 0 });
+      o.orders += 1;
+      o.revenue += (s.amount_total || 0) / 100;
+    }
+    if (!page.has_more || !page.data.length) break;
+    startingAfter = page.data[page.data.length - 1].id;
+  }
+
+  return json({ timeZone: "America/New_York", days: dayList, tracking: Boolean(env.EVENTS), counts, orders, stripeMode: env.STRIPE_SECRET_KEY.startsWith("sk_live_") ? "live" : "test" });
 }
