@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230" width="12in" height="13.80in"><text x="100" y="34" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="33.9" fill="#fff8ee">ROASTED</text>
+<g transform="translate(100 128) scale(1.45)">
+<path id="fl" d="M0 46 C-28 46 -44 30 -42 8 C-41 -2 -38 -9 -33 -14 C-31 -6 -27 -2 -22 0 C-28 -20 -20 -38 -4 -50 C-2 -36 5 -26 12 -18 C16 -25 21 -31 27 -37 C39 -20 44 -2 42 14 C40 34 26 46 0 46 Z" fill="#f05a1c" stroke="#fff8ee" stroke-width="4" stroke-linejoin="round"/>
+<path d="M0 44 C-20 44 -33 32 -32 14 C-31 6 -28 0 -24 -4 C-21 2 -18 5 -14 6 C-18 -10 -12 -24 -2 -34 C0 -22 6 -14 12 -8 C15 -13 18 -18 22 -22 C31 -8 34 4 32 16 C30 34 18 44 0 44 Z" fill="#fb923c"/>
+<path d="M0 42 C-14 42 -24 34 -23 20 C-22 10 -18 4 -12 -2 C-10 6 -6 10 -2 10 C-4 0 -2 -8 4 -14 C8 -4 14 2 18 6 C22 12 24 18 22 26 C20 36 12 42 0 42 Z" fill="#fcd34d"/>
+<path d="M-25 -10 L-5 -9 M5 -14 L25 -18" stroke="#fff8ee" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="-14" cy="4" r="9" fill="#fff" stroke="#fff8ee" stroke-width="3"/><circle cx="14" cy="4" r="9" fill="#fff" stroke="#fff8ee" stroke-width="3"/>
+<circle cx="-10" cy="7" r="4" fill="#1f1236"/><circle cx="18" cy="7" r="4" fill="#1f1236"/>
+<path d="M-23 3 a9 9 0 0 1 18 0 Z M5 3 a9 9 0 0 1 18 0 Z" fill="#fb923c" stroke="#fff8ee" stroke-width="3" stroke-linejoin="round"/>
+<path d="M-11 24 q11 6 21 -1" fill="none" stroke="#fff8ee" stroke-width="3.5" stroke-linecap="round"/><circle cx="11" cy="22.5" r="2.6" fill="#fff8ee"/></g>
+<text x="100" y="226" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="33.9" fill="#fff8ee">DAILY</text></svg>

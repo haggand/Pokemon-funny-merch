@@ -18,6 +18,7 @@ import base64
 import csv
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -35,6 +36,8 @@ BLUEPRINTS = {
     "tee": ["Unisex Jersey Short Sleeve Tee", "Unisex Softstyle T-Shirt", "Unisex Heavy Cotton Tee"],
     "hoodie": ["Unisex Heavy Blend™ Hooded Sweatshirt", "Unisex Heavy Blend Hooded Sweatshirt", "Hooded Sweatshirt"],
     "sweatpants": ["Unisex Garment-Dyed Fleece Sweatpants", "Unisex Heavy Blend™ Sweatpants", "Unisex Fleece Joggers", "Sweatpants", "Joggers"],
+    "phonecase": ["Tough Cases", "Tough Phone Cases", "Slim Phone Cases", "Snap Cases"],
+    "sticker": ["Kiss-Cut Stickers", "Die-Cut Stickers", "Kiss-Cut Sticker"],
     "shorts": ["Unisex Garment-Dyed Lightweight Fleece Sweat Shorts", "Unisex Fleece Shorts", "Unisex Sweatshorts", "Fleece Shorts", "Sweatshorts", "Shorts"],
 }
 SKIP_WORDS = ("AOP", "Kids", "Youth", "Toddler", "Women", "Baby", "Infant", "Dog", "Pet")
@@ -51,6 +54,9 @@ COLORS = {
     "Sand": "#e8dcc4", "Oatmeal Heather": "#e2d9c8", "Bone": "#ece4d4", "Light Grey": "#d6d6d6", "Heather Gray": "#c5c5c5",
     "Grey Heather": "#c5c5c5", "Light Steel": "#cfd6dc", "Heather Dust": "#e6dccd", "Sport Gray": "#c3c3c3", "Ash Grey": "#e3e3e3",
     "Ash": "#e3e3e3",
+    # Dark blanks (designs with cream ink, `ink` column in products.csv)
+    "Black": "#1a1a1a", "Black Heather": "#2b2b2b", "Dark Grey Heather": "#4a4a4c", "Dark Grey": "#4a4a4c", "Charcoal": "#45464a",
+    "Asphalt": "#4b4b4d", "Navy": "#22294a", "Heather Navy": "#2e3550",
     # Comfort Colors garment-dyed pastels (sweatpants and shorts)
     "Peachy": "#f6c7a9", "Hydrangea": "#aab9dd", "Neon Violet": "#c8a8e6", "Blue Jean": "#8aa0bd", "Sport Grey": "#c3c3c3", "Athletic Heather": "#c9c9c9", "Heather Grey": "#c5c5c5", "Silver": "#cfcfcf",
 }
@@ -134,8 +140,63 @@ def pick_provider_and_variants(blueprint_id, product_color, avoid_white):
     return prov, color, [sized[s] for s in SIZES if s in sized]
 
 
+STICKER_SIZES = ["3 in", "4 in"]  # keep in sync with SIZES["sticker"] in build.py
+
+
+def sticker_inches(size_option):
+    """Leading number of a sticker size such as 3" × 3" or 3x3 (None if it isn't one)."""
+    m = re.match(r'\s*(\d+(?:\.\d+)?)\s*(?:["″]|in\b|[x×]\s*\d)', size_option or "", re.I)
+    return float(m.group(1)) if m else None
+
+
+def pick_sticker_variants(blueprint_id):
+    """White square stickers in the shop's sizes (3 and 4 inches) from the first provider that has both."""
+    want = [float(s.split()[0]) for s in STICKER_SIZES]
+    providers = call("GET", f"/catalog/blueprints/{blueprint_id}/print_providers.json")
+    for prov in providers[:6]:
+        variants = call("GET", f"/catalog/blueprints/{blueprint_id}/print_providers/{prov['id']}/variants.json")
+        variants = variants.get("variants", variants)
+        by_color = {}
+        for v in variants:
+            opts = v.get("options", {})
+            inch = sticker_inches(opts.get("size") or v.get("title", "").split("/")[0])
+            if inch in want:
+                by_color.setdefault(opts.get("color") or opts.get("type") or "White", {}).setdefault(inch, v)
+        full = {c: s for c, s in by_color.items() if len(s) == len(want)}
+        if full:
+            color = "White" if "White" in full else next(iter(full))
+            return prov, color, [full[color][i] for i in want]
+    return None
+
+
+PHONE_MODELS = ["iPhone 16 Pro Max", "iPhone 16 Pro", "iPhone 16", "iPhone 15 Pro", "iPhone 15"]  # = SIZES["phonecase"] in build.py
+
+
+def pick_case_variants(blueprint_id):
+    """One glossy (or only) variant per phone model in PHONE_MODELS, from the first provider that has them all."""
+    norm = lambda t: " ".join(t.lower().replace(" ", " ").split())
+    for prov in call("GET", f"/catalog/blueprints/{blueprint_id}/print_providers.json")[:6]:
+        variants = call("GET", f"/catalog/blueprints/{blueprint_id}/print_providers/{prov['id']}/variants.json")
+        variants = variants.get("variants", variants)
+        found = {}
+        for v in variants:
+            parts = [norm(x) for x in v.get("title", "").split("/")]
+            for model in PHONE_MODELS:
+                if norm(model) in parts:
+                    if model not in found or "gloss" in v.get("title", "").lower():
+                        found[model] = v
+        if len(found) == len(PHONE_MODELS):
+            finish = "Glossy" if all("gloss" in v.get("title", "").lower() for v in found.values()) else ""
+            return prov, finish, [found[m] for m in PHONE_MODELS]
+        print(f"{prov['title']}: missing {sorted(set(PHONE_MODELS) - set(found))}")
+    return None
+
+
 def placement(kind, variant):
     positions = [p["position"] for p in variant.get("placeholders", [])]
+    if kind in ("sticker", "phonecase"):
+        pos = "front" if "front" in positions else positions[0]
+        return pos, {"x": 0.5, "y": 0.5, "scale": 1, "angle": 0}
     if kind in ("tee", "hoodie"):
         pos = "front" if "front" in positions else positions[0]
         return pos, {"x": 0.5, "y": 0.42, "scale": 0.9, "angle": 0}
@@ -225,7 +286,12 @@ def main():
         else:
             choice = None
             for bp in blueprint_candidates(catalog, p["type"])[:8]:
-                choice = pick_provider_and_variants(bp["id"], p["color"], avoid_white=p["critter"] == "ghost")
+                if p["type"] == "sticker":
+                    choice = pick_sticker_variants(bp["id"])
+                elif p["type"] == "phonecase":
+                    choice = pick_case_variants(bp["id"])
+                else:
+                    choice = pick_provider_and_variants(bp["id"], p["color"], avoid_white=p["critter"] == "ghost")
                 if choice:
                     break
             if not choice:
@@ -249,7 +315,11 @@ def main():
                 # Shrink/nudge so the whole design sits inside the print area (else Printify cuts it off).
                 iw, ih = png_size(png)
                 img = {**where, "width": iw, "height": ih}
-                fit(img, aw, ah)
+                if p["type"] == "phonecase":
+                    # Edge-to-edge: cover the whole case (scale is relative to the area's width).
+                    img["scale"] = round(max(1.0, (ah * iw) / (aw * ih)), 4)
+                else:
+                    fit(img, aw, ah)
                 where = {k: img[k] for k in where}
             upload = call("POST", "/uploads/images.json",
                           {"file_name": png.name, "contents": base64.b64encode(png.read_bytes()).decode()})

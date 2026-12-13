@@ -239,6 +239,13 @@ footer .fine{opacity:.6;margin-top:24px}
 .views figure{margin:0;text-align:center;font-weight:800;font-size:.85rem}
 .vault .card .pic img{filter:grayscale(.9);opacity:.55}
 .vault .badge{background:#9ca3af}
+/* Roast Daily collection */
+.roast-sec{background:#fff1e6;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink);
+  background-image:radial-gradient(rgba(240,90,28,.14) 2px,transparent 2px);background-size:22px 22px}
+.roast-head{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-bottom:26px}
+.roast-head .mascot{width:120px;flex:none;animation:bob 3s ease-in-out infinite}
+.roast-head h2{font-size:clamp(2rem,4vw,2.9rem)}
+.roast-head p{margin:8px 0 0;font-size:1.05rem;max-width:620px}
 .vault .card:hover{transform:none}
 .vault .pic::after{content:"SOLD OUT";position:absolute;inset:auto 8% 40% 8%;text-align:center;font-family:Fredoka;font-weight:700;
   font-size:2rem;color:#ef4444;border:4px solid #ef4444;border-radius:14px;background:rgba(255,255,255,.85);transform:rotate(-12deg)}
@@ -259,7 +266,7 @@ footer .fine{opacity:.6;margin-top:24px}
 
 <header><div class="wrap nav">
   <a class="logo" href="#top" id="logo"><span id="logoArt"></span>Meme Critter <b>Mart</b></a>
-  <nav><a href="#shop">Shop</a><a href="#drop">🔥 Drop</a><a href="#vault">Vault</a><a href="#game">Win 10% off</a><a href="#reviews">Why us</a><a href="#faq">FAQ</a></nav>
+  <nav><a href="#shop">Shop</a><a href="#drop">🔥 Drop</a><a href="#roast">Roast Daily</a><a href="#vault">Vault</a><a href="#game">Win 10% off</a><a href="#reviews">Why us</a><a href="#faq">FAQ</a></nav>
   <button class="btn small cart-btn" id="openCart" aria-label="Open cart">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
 </div></header>
 
@@ -287,6 +294,18 @@ footer .fine{opacity:.6;margin-top:24px}
     <div class="chips" id="chips"></div>
   </div>
   <div class="grid" id="grid"></div>
+</div></section>
+
+<section id="roast" class="roast-sec"><div class="wrap">
+  <div class="roast-head">
+    <div class="mascot" id="roastMascot"></div>
+    <div>
+      <span class="drop-kicker">🔥 As seen in the daily roast videos</span>
+      <h2>Roast Daily collection</h2>
+      <p>Roasty roasts everyone's favorite pocket monsters every morning. Now you can wear the trash talk. Tees, a hoodie, stickers and phone cases, printed just for you.</p>
+    </div>
+  </div>
+  <div class="grid" id="roastGrid"></div>
 </div></section>
 
 <section id="drop" class="drop-sec" hidden><div class="wrap">
@@ -462,8 +481,9 @@ function renderChips(){
 function priceHtml(p){ return `${money(p.price)}${p.compareAt ? `<s>${money(p.compareAt)}</s>` : ""}`; }
 function sizeHtml(p){ return p.sizes.map(s => `<button class="size ${picked[p.id] === s ? "on" : ""}" data-size="${s}" data-id="${p.id}">${s}</button>`).join(""); }
 function renderGrid(){
-  const list = PRODUCTS.filter(p => !p.drop && (filter === "all" || p.type === filter));
+  const list = PRODUCTS.filter(p => !p.drop && !p.collection && (filter === "all" || p.type === filter));
   $("#grid").innerHTML = list.map(cardHtml).join("");
+  $("#roastGrid").innerHTML = PRODUCTS.filter(p => p.collection === "roast").map(cardHtml).join("");
 }
 function cardHtml(p){
   const st = buyState(p);
@@ -511,7 +531,7 @@ function quickView(id){
       <h2>${p.name}</h2>
       <div class="price">${priceHtml(p)}</div>
       <p>${p.description}</p>
-      <div><b>Size</b><div class="sizes" style="margin-top:6px">${sizeHtml(p)}</div></div>
+      <div><b>${p.type === "phonecase" ? "Phone" : "Size"}</b><div class="sizes" style="margin-top:6px">${sizeHtml(p)}</div></div>
       ${(st => st.ok ? `<button class="btn pink full add" data-add="${p.id}">Add to cart · ${money(p.price)}</button>`
         : `<button class="btn full add locked" disabled>${st.label}</button>`)(buyState(p))}
       ${p.drop ? `<div class="meta">🔥 Limited drop: ${dropById(p.drop).name}. Gone when the timer hits zero.</div>` : ""}
@@ -529,7 +549,7 @@ function addToCart(id, btn){
   const st = buyState(p);
   if (!st.ok){ toast(st.label); return; }
   if (!picked[id]){
-    toast("Pick a size first 👕");
+    toast(p.type === "phonecase" ? "Pick your phone first 📱" : "Pick a size first 👕");
     document.querySelectorAll(`.sizes [data-id="${id}"]`).forEach(b => b.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"none"}], {duration:250, iterations:2}));
     return;
   }
@@ -861,6 +881,7 @@ function pruneCart(){
 pruneCart();
 renderDrops(); tickDrops(); setInterval(tickDrops, 1000);
 
+$("#roastMascot").innerHTML = critterSvg("flame");
 renderChips(); renderGrid(); renderCart();
 </script>
 </body>
