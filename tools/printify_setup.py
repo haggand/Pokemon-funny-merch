@@ -36,6 +36,7 @@ BLUEPRINTS = {
     "tee": ["Unisex Jersey Short Sleeve Tee", "Unisex Softstyle T-Shirt", "Unisex Heavy Cotton Tee"],
     "hoodie": ["Unisex Heavy Blend™ Hooded Sweatshirt", "Unisex Heavy Blend Hooded Sweatshirt", "Hooded Sweatshirt"],
     "sweatpants": ["Unisex Garment-Dyed Fleece Sweatpants", "Unisex Heavy Blend™ Sweatpants", "Unisex Fleece Joggers", "Sweatpants", "Joggers"],
+    "phonecase": ["Tough Cases", "Tough Phone Cases", "Slim Phone Cases", "Snap Cases"],
     "sticker": ["Kiss-Cut Stickers", "Die-Cut Stickers", "Kiss-Cut Sticker"],
     "shorts": ["Unisex Garment-Dyed Lightweight Fleece Sweat Shorts", "Unisex Fleece Shorts", "Unisex Sweatshorts", "Fleece Shorts", "Sweatshorts", "Shorts"],
 }
@@ -165,9 +166,32 @@ def pick_sticker_variants(blueprint_id):
     return None
 
 
+PHONE_MODELS = ["iPhone 16 Pro Max", "iPhone 16 Pro", "iPhone 16", "iPhone 15 Pro", "iPhone 15"]  # = SIZES["phonecase"] in build.py
+
+
+def pick_case_variants(blueprint_id):
+    """One glossy (or only) variant per phone model in PHONE_MODELS, from the first provider that has them all."""
+    norm = lambda t: " ".join(t.lower().replace(" ", " ").split())
+    for prov in call("GET", f"/catalog/blueprints/{blueprint_id}/print_providers.json")[:6]:
+        variants = call("GET", f"/catalog/blueprints/{blueprint_id}/print_providers/{prov['id']}/variants.json")
+        variants = variants.get("variants", variants)
+        found = {}
+        for v in variants:
+            parts = [norm(x) for x in v.get("title", "").split("/")]
+            for model in PHONE_MODELS:
+                if norm(model) in parts:
+                    if model not in found or "gloss" in v.get("title", "").lower():
+                        found[model] = v
+        if len(found) == len(PHONE_MODELS):
+            finish = "Glossy" if all("gloss" in v.get("title", "").lower() for v in found.values()) else ""
+            return prov, finish, [found[m] for m in PHONE_MODELS]
+        print(f"{prov['title']}: missing {sorted(set(PHONE_MODELS) - set(found))}")
+    return None
+
+
 def placement(kind, variant):
     positions = [p["position"] for p in variant.get("placeholders", [])]
-    if kind == "sticker":
+    if kind in ("sticker", "phonecase"):
         pos = "front" if "front" in positions else positions[0]
         return pos, {"x": 0.5, "y": 0.5, "scale": 1, "angle": 0}
     if kind in ("tee", "hoodie"):
@@ -261,6 +285,8 @@ def main():
             for bp in blueprint_candidates(catalog, p["type"])[:8]:
                 if p["type"] == "sticker":
                     choice = pick_sticker_variants(bp["id"])
+                elif p["type"] == "phonecase":
+                    choice = pick_case_variants(bp["id"])
                 else:
                     choice = pick_provider_and_variants(bp["id"], p["color"], avoid_white=p["critter"] == "ghost")
                 if choice:
@@ -286,7 +312,11 @@ def main():
                 # Shrink/nudge so the whole design sits inside the print area (else Printify cuts it off).
                 iw, ih = png_size(png)
                 img = {**where, "width": iw, "height": ih}
-                fit(img, aw, ah)
+                if p["type"] == "phonecase":
+                    # Edge-to-edge: cover the whole case (scale is relative to the area's width).
+                    img["scale"] = round(max(1.0, (ah * iw) / (aw * ih)), 4)
+                else:
+                    fit(img, aw, ah)
                 where = {k: img[k] for k in where}
             upload = call("POST", "/uploads/images.json",
                           {"file_name": png.name, "contents": base64.b64encode(png.read_bytes()).decode()})

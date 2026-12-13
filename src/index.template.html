@@ -301,7 +301,7 @@ footer .fine{opacity:.6;margin-top:24px}
     <div>
       <span class="drop-kicker">🔥 As seen in the daily roast videos</span>
       <h2>Roast Daily collection</h2>
-      <p>Roasty roasts everyone's favorite pocket monsters every morning. Now you can wear the trash talk. Tees, a hoodie and stickers, printed just for you.</p>
+      <p>Roasty roasts everyone's favorite pocket monsters every morning. Now you can wear the trash talk. Tees, a hoodie, stickers and phone cases, printed just for you.</p>
     </div>
   </div>
   <div class="grid" id="roastGrid"></div>
@@ -527,7 +527,7 @@ function quickView(id){
       <h2>${p.name}</h2>
       <div class="price">${priceHtml(p)}</div>
       <p>${p.description}</p>
-      <div><b>Size</b><div class="sizes" style="margin-top:6px">${sizeHtml(p)}</div></div>
+      <div><b>${p.type === "phonecase" ? "Phone" : "Size"}</b><div class="sizes" style="margin-top:6px">${sizeHtml(p)}</div></div>
       ${(st => st.ok ? `<button class="btn pink full add" data-add="${p.id}">Add to cart · ${money(p.price)}</button>`
         : `<button class="btn full add locked" disabled>${st.label}</button>`)(buyState(p))}
       ${p.drop ? `<div class="meta">🔥 Limited drop: ${dropById(p.drop).name}. Gone when the timer hits zero.</div>` : ""}
@@ -544,7 +544,7 @@ function addToCart(id, btn){
   const st = buyState(p);
   if (!st.ok){ toast(st.label); return; }
   if (!picked[id]){
-    toast("Pick a size first 👕");
+    toast(p.type === "phonecase" ? "Pick your phone first 📱" : "Pick a size first 👕");
     document.querySelectorAll(`.sizes [data-id="${id}"]`).forEach(b => b.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"none"}], {duration:250, iterations:2}));
     return;
   }
