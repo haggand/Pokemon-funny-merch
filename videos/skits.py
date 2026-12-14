@@ -87,8 +87,11 @@ def sauced(img):
 
 def skit(name, bold, kind, cast, lines, items, header, header_line, chords, bpm, owner, end_word=None, end_color='#ef4444', sauce=()):
     """cast: {'A': cid, 'B': cid}. lines: (who, text, spoken, shot) with who in A/B, or ('CARD', text, None, None)."""
-    voices, t, timeline = {}, 0.35, []
-    for who, text, spoken, shot in lines:
+    voices, t, timeline, HUD = {}, 0.35, [], {}
+    for ln in lines:
+        who, text, spoken, shot = ln[:4]
+        if len(ln) > 4:
+            HUD[len(timeline)] = ln[4]
         if who == 'CARD':
             timeline.append((t, t + 1.0, who, text, shot))
             t += 1.0
@@ -122,7 +125,7 @@ def skit(name, bold, kind, cast, lines, items, header, header_line, chords, bpm,
             cid = cast[w]
             x, y = POS[w]
             talk = (w == who) and i is not None and tt < timeline[i][1] and math.sin(tt * 22) > -0.2
-            eyes = 'closed' if (cid == 'blorbo' and w != who) or blink(tt, ord(w)) else 'open'
+            eyes = 'closed' if (cid == 'blorbo' and (w != who or (text or '').startswith('zzz'))) or blink(tt, ord(w)) else 'open'
             dy = -18 * abs(math.sin(tt * 9)) if talk else 4 * math.sin(tt * 2 + ord(w))
             if cid == 'ghost':
                 dy -= 30 + 15 * math.sin(tt * 3)
@@ -144,6 +147,11 @@ def skit(name, bold, kind, cast, lines, items, header, header_line, chords, bpm,
             f = f.crop((int(x0), int(y0), int(x0 + w2), int(y0 + h2))).resize((W, H), Image.LANCZOS)
         if text:
             subtitle(f, text)
+        if HUD and i is not None:
+            hk = max([k for k in HUD if k <= i], default=None)
+            if hk is not None:
+                hs = HUD[hk]
+                place(f, text_cached(hs, fit_size(hs, 860, 96, 50), '#fde047'), W / 2, 250, 1, 1, -2)
         return f
 
     def scene_audio(mix):
