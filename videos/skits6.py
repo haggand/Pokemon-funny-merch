@@ -38,3 +38,12 @@ NEW = {
     ], ['rock-tee', 'toast-tee'], 'x', 'x', ['F', 'C', 'Am', 'G'], 118, 'rock', 'MONDAY: CANCELLED.', '#ef4444'),
 }
 SKITS.update(NEW)
+
+NEW2 = {
+    'g1': lambda: skit('b6_g1_downhill', False, 'living', {'A': 'duck', 'B': 'rock'}, [
+        ('A', 'so how was your week?', 'So, how was your week?', 'wide'),
+        ('B', 'honestly?', 'Honestly?', 'cu'),
+        ('B', 'it kind of went... downhill.', 'It kind of went, downhill.', 'cu'),
+    ], ['rock-tee', 'duck-tee'], 'x', 'x', ['C', 'Am', 'F', 'G'], 120, 'rock'),
+}
+SKITS.update(NEW2)

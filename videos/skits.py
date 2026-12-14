@@ -61,9 +61,12 @@ def room(kind):
     return f
 
 
+SUB_Y = 1690
+
+
 def subtitle(f, text):
     sz = fit_size(text, 960, 70, 44)
-    place(f, text_cached(text, sz, '#ffffff'), W / 2, 1690)
+    place(f, text_cached(text, sz, '#ffffff'), W / 2, SUB_Y)
 
 
 def sauced(img):
@@ -105,6 +108,8 @@ def skit(name, bold, kind, cast, lines, items, header, header_line, chords, bpm,
         timeline.append((t, t + dur, who, text, shot))
         t += dur + GAP
     T_SLAM = t if end_word else None
+    global LAST_STARTS
+    LAST_STARTS = [a for a, *_ in timeline] + ([t] if end_word else [])
     T_P = t + (1.3 if end_word else 0.5)
 
     def speaking(tt):

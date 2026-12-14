@@ -15,7 +15,9 @@ def lean(name,bold,owner,T_P,items,header,header_line,bgc,chords,bpm,scene,scene
     def frame(t): return finish(scene(base_bg(*bgc), min(t,T_P-0.01), song))
     return name,D,audio,frame,T_P
 skits.tail=lean
-import skits6
+import skits6, os as _o
+if _o.environ.get('SUB_Y'): skits.SUB_Y=int(_o.environ['SUB_Y'])
+if _o.environ.get('OUT'): OUT=_o.environ['OUT']; _o.makedirs(OUT,exist_ok=True)
 from kit.engine import render_video
 for nm in sys.argv[1:]:
     name,D,audio,frame,TP=skits.SKITS[nm]()
