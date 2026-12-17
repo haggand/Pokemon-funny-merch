@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Meme Critter Mart</title>
+<meta name="robots" content="noindex">
+<script>
+/* Bio links typed in any capitalization (e.g. /ROAST/TIKTOK) still land on Roast Daily. */
+(function(){
+  var p = location.pathname.toLowerCase().replace(/\/+$/, "");
+  var m = p.match(/^\/(?:roast\/)?(tiktok|instagram)$/);
+  if (m) location.replace("/?utm_source=" + m[1] + "&utm_medium=bio#roast");
+  else if (p === "/roast") location.replace("/#roast");
+  else location.replace("/");
+})();
+</script>
+</head><body><a href="/">Go to Meme Critter Mart</a></body></html>
