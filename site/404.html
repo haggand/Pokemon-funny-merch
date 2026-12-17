@@ -6,8 +6,8 @@
 /* Bio links typed in any capitalization (e.g. /ROAST/TIKTOK) still land on Roast Daily. */
 (function(){
   var p = location.pathname.toLowerCase().replace(/\/+$/, "");
-  var m = p.match(/^\/(?:roast\/)?(tiktok|instagram)$/);
-  if (m) location.replace("/?utm_source=" + m[1] + "&utm_medium=bio#roast");
+  var m = p.match(/^\/(roast\/)?(tiktok|instagram)$/);
+  if (m) location.replace("/?utm_source=" + m[2] + "&utm_medium=bio" + (m[1] ? "#roast" : ""));
   else if (p === "/roast") location.replace("/#roast");
   else location.replace("/");
 })();
