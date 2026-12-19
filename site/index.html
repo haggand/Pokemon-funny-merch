@@ -1372,19 +1372,33 @@ function toast(text, action, fn){
   t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2600);
 }
 /* ---------- email signup (newsletter + drop early access) ----------
-   Set signup_action in data/settings.json to your email tool's form URL to save signups. */
-function signup(e, msg){
+   Emails are saved by the checkout worker (/signup). To use an outside email
+   tool instead, set signup_action in data/settings.json to its form URL. */
+async function signup(e, list, msg){
   e.preventDefault();
-  const email = e.target.querySelector("input[type=email]").value.trim();
+  const form = e.target, btn = form.querySelector("button");
+  const email = form.querySelector("input[type=email]").value.trim();
   if (SIGNUP.action){
     const fd = new FormData(); fd.append(SIGNUP.field || "email", email);
     fetch(SIGNUP.action, {method: "POST", body: fd, mode: "no-cors"}).catch(() => {});
+  } else if (CHECKOUT_URL){
+    btn.disabled = true;
+    try {
+      // text/plain keeps it a simple request (no CORS preflight); the worker reads it as JSON.
+      const res = await fetch(CHECKOUT_URL + "/signup", {method: "POST", headers: {"content-type": "text/plain"},
+        body: JSON.stringify({email, list, s: SOURCE})});
+      if (!res.ok){
+        const data = await res.json().catch(() => ({}));
+        toast(data.error || "Couldn't save that. Please try again."); return;
+      }
+    } catch { toast("Couldn't reach us. Check your connection and try again."); return; }
+    finally { btn.disabled = false; }
   }
   store.set("mcm_signed_up", true);
-  e.target.reset(); toast(msg); confetti();
+  form.reset(); toast(msg); confetti();
 }
-$("#newsForm").onsubmit = e => signup(e, "You're in the Critter Club! 💌");
-$("#earlyForm").onsubmit = e => signup(e, "You're on the list! Watch your inbox for the early access link 🔑");
+$("#newsForm").onsubmit = e => signup(e, "news", "You're in the Critter Club! 💌");
+$("#earlyForm").onsubmit = e => signup(e, "early", "You're on the list! Watch your inbox for the early access link 🔑");
 
 /* ---------- Critter Catch mini game ---------- */
 const GOOD = ["blorbo", "toast", "duck", "fish", "ghost"];

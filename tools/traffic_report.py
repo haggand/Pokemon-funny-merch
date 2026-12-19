@@ -48,6 +48,11 @@ def main():
             rows += 1
     if not rows:
         lines.append("| | (nothing yet) | " + " | ".join("0" for _ in EVENTS) + " | 0 | $0.00 |")
+    signups = data.get("signups", {})
+    if "subscriberTotal" in data:
+        new = {l: sum(signups.get(d, {}).get(l, 0) for d in data["days"]) for l in ("news", "early")}
+        lines += ["", f"**Email signups:** {new['news']} new Critter Club, {new['early']} new early access "
+                  f"in this window; {data['subscriberTotal']} saved in total (run the Email signups workflow for the list)."]
     text = "\n".join(lines)
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
