@@ -6,6 +6,8 @@
  *   GET  /health          shows which settings are missing (no secrets)
  *   POST /t               counts a visit / game play / checkout from the site (no personal data)
  *   GET  /stats?key=..    daily counts by source (Instagram, TikTok, ...) + paid orders
+ *   POST /signup          saves an email from the newsletter / early-access forms
+ *   GET  /subscribers?key=..  every saved email (same key as /stats)
  *
  * Prices, names and Printify product ids come from catalog.json, which
  * build.py writes from data/products.csv and data/printify.csv. The browser
@@ -37,6 +39,8 @@ export default {
       if (url.pathname === "/health") return json(health(env), 200, cors);
       if (url.pathname === "/t" && request.method === "POST") return await trackEvent(request, env, cors);
       if (url.pathname === "/stats") return await stats(url, env);
+      if (url.pathname === "/signup" && request.method === "POST") return await signup(request, env, cors);
+      if (url.pathname === "/subscribers") return await subscribers(url, env);
       return json({ error: "Not found" }, 404, cors);
     } catch (err) {
       console.error(err && err.stack || err);
@@ -438,5 +442,63 @@ async function stats(url, env) {
     startingAfter = page.data[page.data.length - 1].id;
   }
 
-  return json({ timeZone: "America/New_York", days: dayList, tracking: Boolean(env.EVENTS), counts, orders, stripeMode: env.STRIPE_SECRET_KEY.startsWith("sk_live_") ? "live" : "test" });
+  // Email signups in the same window (from the KV metadata, so no extra reads).
+  const signups = {}; // day -> list -> n
+  let subscriberTotal = 0;
+  if (env.EVENTS) {
+    for (const s of await allSubscribers(env)) {
+      subscriberTotal += 1;
+      for (const [list, at] of Object.entries(s.joined)) {
+        const d = shopDay(Date.parse(at));
+        if (!dayList.includes(d)) continue;
+        const byList = (signups[d] = signups[d] || {});
+        byList[list] = (byList[list] || 0) + 1;
+      }
+    }
+  }
+
+  return json({ timeZone: "America/New_York", days: dayList, tracking: Boolean(env.EVENTS), counts, orders, signups, subscriberTotal, stripeMode: env.STRIPE_SECRET_KEY.startsWith("sk_live_") ? "live" : "test" });
+}
+
+/* ------------------------------------------------------------------ email signups */
+
+// Emails from the site's forms live in the EVENTS KV namespace, one key each,
+// kept until deleted (Cloudflare dashboard > Workers KV shows them too):
+//   sub:<email>   metadata {source, joined: {news|early: ISO time}}
+const LISTS = ["news", "early"];
+const EMAIL_RE = /^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i;
+
+async function signup(request, env, cors) {
+  const origin = request.headers.get("origin");
+  if (!origin || !allowedOrigins(env).includes(origin)) throw fail("Not allowed.", 403);
+  if (!env.EVENTS) throw fail("Signups aren't switched on yet. Please try again later.", 503);
+  const body = await request.json().catch(() => ({}));
+  const email = String(body.email || "").trim().toLowerCase();
+  if (email.length > 254 || !EMAIL_RE.test(email)) throw fail("That email doesn't look right. Mind checking it?");
+  const list = LISTS.includes(body.list) ? body.list : "news";
+  const key = "sub:" + email;
+  const old = await env.EVENTS.getWithMetadata(key);
+  const meta = (old && old.metadata) || { source: cleanSource(body.s) || "direct", joined: {} };
+  if (!meta.joined[list]) meta.joined[list] = new Date().toISOString();
+  await env.EVENTS.put(key, "", { metadata: meta });
+  return json({ ok: true }, 200, cors);
+}
+
+async function allSubscribers(env) {
+  const out = [];
+  let cursor;
+  do {
+    const page = await env.EVENTS.list({ prefix: "sub:", cursor, limit: 1000 });
+    for (const k of page.keys) {
+      const m = k.metadata || {};
+      out.push({ email: k.name.slice(4), source: m.source || "direct", joined: m.joined || {} });
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return out;
+}
+
+async function subscribers(url, env) {
+  if (!env.STRIPE_SECRET_KEY || url.searchParams.get("key") !== await statsKey(env)) return json({ error: "Not found" }, 404);
+  return json({ subscribers: env.EVENTS ? await allSubscribers(env) : [] });
 }

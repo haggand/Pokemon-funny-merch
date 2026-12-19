@@ -31,12 +31,13 @@ Each month gets a themed drop that sells for a set window, then retires to the *
 
 ## Email signups
 
-Both the newsletter and the "Get early access" form post to the email tool set in `data/settings.json`:
+Both the newsletter ("Critter Club") and the drop's "Get early access" form save emails for free in the checkout worker's KV storage, so no email tool account is needed:
 
-- `signup_action`: the form URL from your email tool. With Kit (free up to 10,000 subscribers): create a form, choose "HTML" embed, and copy the `action="https://app.kit.com/forms/<id>/subscriptions"` URL. Mailchimp's embedded-form URL works too (set `signup_field` to `EMAIL`).
-- `signup_field`: the email field name (`email_address` for Kit).
+- To see the list, run **Actions → Email signups**. The run's summary shows every email, which form it came from and which app brought the person in, and `subscribers.csv` is attached to the run, ready to import into any email tool later. The emails also show in Cloudflare under **Workers KV** (keys that start with `sub:`).
+- The **Traffic report** shows how many new signups came in.
+- Keep the repository private, because the run logs show the emails.
 
-Until `signup_action` is filled in, signups only show a thank-you on screen and aren't saved.
+To send signups straight to an outside email tool instead, set `signup_action` in `data/settings.json` to its form URL (Kit: `https://app.kit.com/forms/<id>/subscriptions`, field `email_address`; Mailchimp: field `EMAIL`).
 
 ## Publishing on GitHub Pages
 

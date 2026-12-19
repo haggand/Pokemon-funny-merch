@@ -1,0 +1,22 @@
+name: Email signups
+# Everyone who joined the Critter Club or drop early access on the site.
+# Run it from the Actions tab: the list shows on the run's summary page and
+# subscribers.csv (ready to import into an email tool) is attached to the run.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/subscribers.py
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          CHECKOUT_API_URL: ${{ vars.CHECKOUT_API_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: subscribers
+          path: subscribers.csv
+          retention-days: 7
